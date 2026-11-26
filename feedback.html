@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今天的水煙如何？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8e3dc;--panel:#f3efe9;--line:#d4ccc1;--ink:#4e4842;--mute:#857b71;--dim:#a89e93;--rose:#b2908a;--rose2:#946f68;--gold:#c0a37a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.55;letter-spacing:.02em}
+body{background:radial-gradient(600px 380px at 90% -10%,rgba(178,144,138,.22),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:440px;margin:0 auto;padding:40px 18px 60px;text-align:center}
+.icon{font-size:40px;line-height:1}
+h1{font-weight:400;font-size:24px;margin:10px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 18px;box-shadow:0 8px 24px -18px rgba(78,72,66,.5)}
+.stars{display:flex;justify-content:center;gap:6px;margin:4px 0 6px}
+.star{font:inherit;background:none;border:0;font-size:40px;line-height:1;color:var(--line);cursor:pointer;padding:2px;transition:transform .1s}
+.star.on{color:var(--gold)}
+.star:active{transform:scale(.9)}
+.lbl{font-size:13px;color:var(--dim);min-height:20px;margin-bottom:14px}
+textarea{font:inherit;color:var(--ink);background:#fbf9f6;border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;min-height:96px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--rose)}
+.btn{display:block;width:100%;font:inherit;font-size:17px;background:var(--rose);color:#fff;border:0;border-radius:14px;padding:13px;margin-top:16px;cursor:pointer;letter-spacing:.08em}
+.btn:disabled{opacity:.45;cursor:default}
+.btn2{font:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--mute);cursor:pointer;margin-top:12px}
+.preview{white-space:pre-wrap;text-align:left;background:#fbf9f6;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;margin-top:14px;word-break:break-all;max-height:220px;overflow:auto}
+.hint{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="config.js"></script>
+<script>
+(function(){
+const app=document.getElementById('app');
+const LBL=['','不推','普通','還可以','推薦','超推！'];
+let ctx=null,r=0,t='',result='';
+try{const m=location.hash.match(/^#f-([a-z0-9]+)-([a-z0-9]+)-((?:[0-9a-f]{2})+)$/i);
+  if(m)ctx={v:m[1],g:m[2],shop:new TextDecoder().decode(new Uint8Array(m[3].match(/../g).map(x=>parseInt(x,16))))}}catch(_){ctx=null}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function encode(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function form(){
+  if(!ctx){app.innerHTML='<div class="icon">🌫️</div><h1>連結好像不完整</h1><p class="sub">請跟傳連結給你的人要一次新的連結</p>';return}
+  app.innerHTML='<div class="icon">🌫️</div><h1>今天在 '+esc(ctx.shop)+' 如何？</h1><p class="sub">點星星、寫一句就好</p>'+
+  '<div class="card"><div class="stars">'+[1,2,3,4,5].map(i=>'<button class="star'+(i<=r?' on':'')+'" data-r="'+i+'" aria-label="'+i+' 顆星">★</button>').join('')+'</div><div class="lbl">'+(r?LBL[r]:'')+'</div>'+
+  '<textarea id="t" maxlength="300" placeholder="煙、氣氛、服務，想到什麼寫什麼（選填）">'+esc(t)+'</textarea>'+
+  '<button class="btn" id="send"'+(r?'':' disabled')+'>送出</button></div>';
+}
+function done(){
+  const o={v:ctx.v,g:ctx.g,r,t};
+  result='🌫️ 水煙回饋｜'+ctx.shop+'\n'+'★'.repeat(r)+'☆'.repeat(5-r)+(t?'\n'+t:'')+'\n\n#SHISHA-FB:'+encode(o);
+  yqDone('feedback',result,'<div class="icon">🙌</div><h1>謝謝你！</h1><p class="sub">最後一步：複製傳給我</p><div class="card"><button class="btn" id="copy" style="margin-top:0">複製結果</button><div class="hint">貼到 LINE／IG 傳給我就好，最後那串亂碼也要一起貼</div><div class="preview" id="pv">'+esc(result)+'</div><button class="btn2" id="back">← 回去修改</button></div>');
+}
+app.addEventListener('click',e=>{
+  const s=e.target.closest('[data-r]');
+  if(s){const ta=document.getElementById('t');if(ta)t=ta.value.trim();r=+s.dataset.r;form();return}
+  if(e.target.id==='send'){const ta=document.getElementById('t');t=ta?ta.value.trim():'';if(r)done();return}
+  if(e.target.id==='copy'){const b=e.target;navigator.clipboard.writeText(result).then(()=>{b.textContent='已複製 ✓ 去 LINE 貼上吧'},()=>{const rg=document.createRange();rg.selectNodeContents(document.getElementById('pv'));const sel=getSelection();sel.removeAllRanges();sel.addRange(rg);b.textContent='已幫你選好，長按複製'});return}
+  if(e.target.id==='back'){form();return}
+});
+form();
+})();
+</script>
+</body>
+</html>

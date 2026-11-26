@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合作店家登記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8e3dc;--panel:#f3efe9;--panel2:#e4ded5;--line:#d4ccc1;--ink:#4e4842;--mute:#857b71;--dim:#a89e93;--rose:#b2908a;--rose2:#946f68;--sage:#8e9e8a;--blue:#7b95a8;--plum:#a191a8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.55;letter-spacing:.02em}
+body{background:radial-gradient(700px 400px at 90% -10%,rgba(142,158,138,.22),transparent 60%),radial-gradient(600px 400px at -10% 20%,rgba(178,144,138,.18),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:580px;margin:0 auto;padding:28px 16px 60px}
+.hero{text-align:center;margin-bottom:20px}
+.hero .icon{font-size:42px;line-height:1}
+.hero h1{font-weight:400;font-size:28px;margin:6px 0 6px;letter-spacing:.08em}
+.hero p{color:var(--mute);margin:0 auto;font-size:14px;max-width:420px}
+.perks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.perks span{font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}
+.sec{font-size:13px;color:var(--dim);letter-spacing:.12em;margin:22px 4px 8px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px -16px rgba(78,72,66,.4)}
+.q h3{font-weight:400;font-size:17px;margin:0 0 4px}
+.q .hint{font-size:13px;color:var(--dim);margin:0 0 6px}
+.req{color:#a5655a;font-size:12px}
+input,textarea,select{font:inherit;color:var(--ink);background:#fbf9f6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;margin-top:6px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--rose)}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label span{font-size:13px;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{font:inherit;border:1px solid var(--line);background:#fbf9f6;color:var(--mute);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.pill.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.kind{font:inherit;border:1px solid var(--line);background:#fbf9f6;border-radius:14px;padding:12px;cursor:pointer;color:var(--mute);text-align:left}
+.kind b{display:block;font-weight:400;font-size:16px;color:var(--ink)}
+.kind.on{border-color:var(--plum);background:rgba(161,145,168,.15)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:10px;cursor:pointer}
+.check input{width:auto;margin:0;accent-color:var(--rose)}
+.cool{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.cool .pill{border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
+.cool .pill b{font-weight:400;font-size:11px;color:var(--blue);letter-spacing:-1px;min-height:15px}
+.cool .pill.in{background:rgba(123,149,168,.18);border-color:var(--blue);color:var(--ink)}
+.cool .pill.edge{background:var(--blue);border-color:var(--blue);color:#fff}
+.cool .pill.edge b{color:#fff}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.crow .full{grid-column:1/-1;display:flex;gap:6px}
+.crow input{margin:0}
+.x{font:inherit;background:none;border:1px solid var(--line);border-radius:10px;color:#a5655a;padding:0 12px;cursor:pointer}
+.add{font:inherit;background:none;border:1px dashed var(--dim);border-radius:12px;color:var(--mute);padding:8px 14px;cursor:pointer;margin-top:10px;width:100%}
+.submit{display:block;width:100%;font:inherit;font-size:18px;background:var(--rose);color:#fff;border:0;border-radius:16px;padding:14px;margin-top:18px;cursor:pointer;letter-spacing:.1em;box-shadow:0 10px 26px -14px rgba(148,111,104,.8)}
+.err{color:#a5655a;font-size:13px;margin-top:6px;display:none}
+.err.show{display:block}
+.done{text-align:center}
+.done .big{font-size:52px}
+.done h2{font-weight:400;font-size:24px;margin:6px 0}
+.done p{color:var(--mute);margin:0 0 16px}
+.preview{white-space:pre-wrap;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;max-height:300px;overflow:auto;word-break:break-all}
+.steps{text-align:left;font-size:14px;color:var(--mute);background:var(--panel2);border-radius:14px;padding:12px 16px;margin:14px 0}
+.btn2{font:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:9px 16px;color:var(--mute);cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="config.js"></script>
+<script>
+(function(){
+const COOL=['不涼','微涼','小涼','中涼','很涼','極涼'];
+const FLAVORS=['木','果','茶','花','香水','奶','甜點','酒調'];
+const SDENS=['可作濃煙','不濃煙擔當'];
+const FEAT=f=>'較多'+f+'風味煙草';
+const VIBES=['安靜聊天','熱鬧派對','包廂','有DJ/音樂','可喝酒','有餐點','適合談事','新手友善','深夜營業','戶外/露台','可看球賽','網美拍照'];
+const st={f:[],n:'',k:'',bk:'',a:'',ad:'',ho:'',hc:'',p:'',mc:'',of:false,sv:false,cmin:null,cmax:null,v:[],ct:[{n:'',r:'',i:''}],nt:'',pk:''};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+let FOCUS=null;
+try{const mm=location.hash.match(/^#s-([a-z0-9]+)-((?:[0-9a-f]{2})+)$/i);if(mm){const name=new TextDecoder().decode(new Uint8Array(mm[2].match(/../g).map(x=>parseInt(x,16))));FOCUS={id:mm[1],name};st.n=name}}catch(_){}let result='';
+function times(v,ph){let o='<option value="">'+ph+'</option>';for(let i=0;i<48;i++){const t=String(Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00');o+='<option'+(t===v?' selected':'')+'>'+t+'</option>'}return o}
+function coolCls(k){if(st.cmin==null)return '';const lo=st.cmin,hi=st.cmax==null?st.cmin:st.cmax;if(k===lo||k===hi)return ' edge';if(k>lo&&k<hi)return ' in';return ''}
+function form(){
+  const HERO='<div class="hero"><div class="icon">🤝</div><h1>合作店家登記</h1><p>我常帶朋友去抽水煙，會依每個人的喜好推薦最適合的店。填一下店裡的資訊，之後有適合的客人就帶過去！</p><div class="perks"><span>⏱ 約 2 分鐘</span><span>👥 依喜好帶客</span><span>🔒 不會公開</span></div></div>';
+  const ADDR='<div class="q"><h3>地址</h3><input id="ad" autocomplete="street-address" placeholder="例：台北市信義區永吉路59號1樓" value="'+esc(st.ad)+'"></div>';
+  const BASIC='<div class="sec">基本資料</div>'+
+  '<div class="q"><h3>店名 <span class="req">必填</span></h3><input id="n" value="'+esc(st.n)+'"><div class="err" id="nerr">請填一下店名</div></div>'+
+  '<div class="q"><h3>店的類型</h3><div class="kinds"><button type="button" class="kind'+(st.k==='店面'?' on':'')+'" data-kind="店面"><b>🚪 店面</b>客人可以直接去</button><button type="button" class="kind'+(st.k==='工作室'?' on':'')+'" data-kind="工作室"><b>📅 工作室</b>需要事先預約</button></div>'+
+    (st.k==='工作室'?'<p class="hint" style="margin-top:12px">怎麼預約？</p><input id="bk" placeholder="例：前一天 LINE 預約" value="'+esc(st.bk)+'">':'')+'</div>'+
+  '<div class="q"><h3>區域</h3><input id="a" placeholder="例：大安區" value="'+esc(st.a)+'"></div>'+ADDR;
+  const HOURS='<div class="q"><h3>營業時間</h3><p class="hint">關門時間比開門早，代表營業到隔天</p><div class="two"><select id="ho">'+times(st.ho,'開門')+'</select><select id="hc">'+times(st.hc,'關門')+'</select></div></div>';
+  const PRICE='<div class="sec">價格</div>'+
+  '<div class="q"><div class="two"><label><span>一壺價格</span><input id="p" type="number" inputmode="numeric" min="0" step="10" placeholder="$" value="'+esc(st.p)+'"></label><label><span>每人低消（沒有免填）</span><input id="mc" type="number" inputmode="numeric" min="0" step="10" placeholder="$" value="'+esc(st.mc)+'"></label></div>'+
+    '<label class="check"><input type="checkbox" id="of"'+(st.of?' checked':'')+'> 壺費可以抵低消</label><label class="check"><input type="checkbox" id="sv"'+(st.sv?' checked':'')+'> 另收 10% 服務費</label></div>';
+  const SMOKE='<div class="sec">煙與氣氛</div>'+
+  '<div class="q"><h3>可以做到的涼度範圍</h3><p class="hint">先點最低、再點最高</p><div class="cool">'+COOL.map((t,k)=>'<button type="button" class="pill'+coolCls(k)+'" data-cool="'+k+'"><b>'+('❄'.repeat(k)||'·')+'</b>'+t+'</button>').join('')+'</div></div>'+
+  '<div class="q"><h3>店裡的氣氛／特色</h3><p class="hint">可以複選</p><div class="pills">'+[...VIBES,...FLAVORS.map(FEAT),...SDENS].map(t=>'<button type="button" class="pill'+(st.v.includes(t)?' on':'')+'" data-vibe="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></div>';
+  const CONTACT='<div class="sec">聯絡</div>'+
+  '<div class="q"><h3>聯絡人</h3><p class="hint">可以留好幾位，例如老闆和店長</p><div id="clist">'+st.ct.map((c,i)=>'<div class="crow"><input data-ci="'+i+'" data-cf="n" placeholder="名字" value="'+esc(c.n)+'"><input data-ci="'+i+'" data-cf="r" placeholder="身分（老闆／店長）" value="'+esc(c.r)+'"><div class="full"><input data-ci="'+i+'" data-cf="i" placeholder="IG 帳號" autocapitalize="off" value="'+esc(c.i)+'">'+(st.ct.length>1?'<button type="button" class="x" data-del="'+i+'">✕</button>':'')+'</div></div>').join('')+'</div><button type="button" class="add" data-addc="1">＋ 再加一位</button></div>';
+  const NOTES='<div class="q"><h3>想推薦的招牌或想說的話</h3><textarea id="nt" placeholder="招牌口味、包廂要提前訂、週五有 DJ…">'+esc(st.nt)+'</textarea></div>';
+  const SUBMIT='<button class="submit" type="submit">送出 ✨</button>';
+  if(FOCUS){app.innerHTML='<div class="hero"><div class="icon">🤝</div><h1>'+esc(FOCUS.name)+'</h1><p>麻煩幫我更新一下店裡的資訊，我會依客人的喜好帶適合的朋友過去！</p><div class="perks"><span>⏱ 約 1 分鐘</span><span>🔒 不會公開</span></div></div><form id="f" novalidate><div class="sec">地址與營業時間</div>'+ADDR+HOURS+PRICE+SMOKE+'<div class="sec">備註</div>'+NOTES+SUBMIT+'</form>';return}
+  app.innerHTML=HERO+'<form id="f" novalidate>'+BASIC+HOURS+PRICE+SMOKE+CONTACT+NOTES+SUBMIT+'</form>';
+}
+function sync(){['n','bk','a','ad','ho','hc','p','mc','pk','nt'].forEach(k=>{const el=document.getElementById(k);if(el)st[k]=el.value.trim()});
+  ['of','sv'].forEach(k=>{const el=document.getElementById(k);if(el)st[k]=el.checked});
+  document.querySelectorAll('[data-ci]').forEach(el=>{st.ct[+el.dataset.ci][el.dataset.cf]=el.value.trim()})}
+function encode(o){const bytes=new TextEncoder().encode(JSON.stringify(o));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function done(){
+  const ct=st.ct.filter(c=>c.n||c.r||c.i);
+  const cmax=st.cmin==null?null:(st.cmax==null?st.cmin:st.cmax);
+  const o={id:FOCUS?FOCUS.id:'',fo:FOCUS?1:0,n:st.n,k:st.k,bk:st.k==='工作室'?st.bk:'',a:st.a,ad:st.ad,ho:st.ho,hc:st.hc,p:+st.p||0,mc:+st.mc||0,of:st.of,sv:st.sv,cmin:st.cmin,cmax:cmax,v:st.v.filter(x=>VIBES.includes(x)),f:FLAVORS.filter(x=>st.v.includes(FEAT(x))),sd:st.v.filter(x=>SDENS.includes(x)),ct:ct,nt:st.nt,pk:st.pk};
+  const L=[FOCUS?'🤝 店家資料更新':'🤝 合作店家登記','店名：'+o.n];
+  if(o.k)L.push('類型：'+o.k+(o.bk?'（'+o.bk+'）':''));
+  if(o.a)L.push('區域：'+o.a);
+  if(o.ad)L.push('地址：'+o.ad);
+  if(o.ho&&o.hc)L.push('營業：'+o.ho+'–'+o.hc);
+  if(o.p||o.mc)L.push('價格：'+[o.p?'一壺 $'+o.p:'',o.mc?'低消 $'+o.mc+'/人'+(o.of?'（壺費可抵）':''):'',o.sv?'+10%':''].filter(Boolean).join('・'));
+  if(o.pk)L.push('帶客優惠：'+o.pk);
+  if(o.cmin!=null)L.push('涼度：'+COOL[o.cmin]+'～'+COOL[o.cmax]);
+  if(o.v.length||o.f.length||o.sd.length)L.push('特色：'+[...o.f.map(FEAT),...o.sd,...o.v].join('、'));
+  ct.forEach(c=>L.push('聯絡：'+[c.n,c.r&&'（'+c.r+'）',c.i].filter(Boolean).join(' ')));
+  if(o.nt)L.push('備註：'+o.nt);
+  L.push('','#SHISHA-SHOP:'+encode(o));
+  result=L.join('\n');
+  yqDone('shop',result,'<div class="done"><div class="big">🙏</div><h2>謝謝 '+esc(o.n)+'！</h2><p>最後一步：把結果傳給我</p><button class="submit" id="copy" type="button" style="margin-top:0">複製結果</button><div class="steps">1. 按上面的「複製結果」<br>2. 打開 LINE／IG，貼上整段傳給我<br><span style="font-size:12px">最後那串 #SHISHA-SHOP 亂碼請一起貼上，我才能直接匯入</span></div><div class="preview" id="pv">'+esc(result)+'</div><button class="btn2" id="back" type="button">← 回去修改</button></div>');
+  window.scrollTo(0,0);
+}
+function rerender(){const y=window.scrollY;form();window.scrollTo(0,y)}
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.kind){sync();st.k=st.k===t.dataset.kind?'':t.dataset.kind;rerender();return}
+  if(t.dataset.flavor){sync();const v=t.dataset.flavor;st.f=st.f.includes(v)?st.f.filter(x=>x!==v):[...st.f,v];rerender();return}
+  if(t.dataset.vibe){sync();const v=t.dataset.vibe;st.v=st.v.includes(v)?st.v.filter(x=>x!==v):[...st.v,v];rerender();return}
+  if(t.dataset.cool!=null&&t.dataset.cool!==''){sync();const k=+t.dataset.cool;
+    if(st.cmin==null||(st.cmax!=null)){st.cmin=k;st.cmax=null}
+    else if(k===st.cmin){st.cmin=null}
+    else{st.cmax=Math.max(k,st.cmin);st.cmin=Math.min(k,st.cmin)}
+    rerender();return}
+  if(t.dataset.addc){sync();st.ct.push({n:'',r:'',i:''});rerender();return}
+  if(t.dataset.del!=null&&t.dataset.del!==''){sync();st.ct.splice(+t.dataset.del,1);rerender();return}
+  if(t.id==='copy'){navigator.clipboard.writeText(result).then(()=>{t.textContent='已複製 ✓ 去 LINE 貼上吧'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('pv'));const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='已幫你選好，長按複製'});return}
+  if(t.id==='back'){form();return}
+});
+app.addEventListener('submit',e=>{e.preventDefault();sync();if(!st.n){document.getElementById('nerr').classList.add('show');document.getElementById('n').focus();return}done()});
+form();
+})();
+</script>
+</body>
+</html>

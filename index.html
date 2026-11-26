@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>煙圈看板 · 水煙人脈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="app-css">
+:root{
+  --bg:#14110e; --panel:#1d1915; --panel2:#26211b; --line:#3a322a;
+  --ink:#f1e9dd; --mute:#a99c8a; --dim:#76695a;
+  --amber:#e3a857; --amber2:#f3c983; --ember:#d9663b; --sage:#8fb39a; --plum:#b98bb5;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;font-size:15px;line-height:1.5}
+body{background:
+  radial-gradient(900px 500px at 85% -10%,rgba(227,168,87,.10),transparent 60%),
+  radial-gradient(700px 400px at -10% 10%,rgba(185,139,181,.07),transparent 60%),var(--bg);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
+textarea{resize:vertical;min-height:70px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;margin:0;letter-spacing:.04em}
+h1 small{display:block;font-family:"Noto Sans TC";font-weight:400;font-size:13px;color:var(--mute);letter-spacing:.08em;margin-top:2px}
+h1 .smoke{color:var(--amber)}
+.stats{display:flex;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:78px}
+.stat b{display:block;font-family:"Noto Serif TC";font-size:22px;color:var(--amber2);line-height:1.1}
+.stat span{font-size:12px;color:var(--mute)}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+nav button{background:none;border:0;padding:10px 16px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+nav button.on{color:var(--ink);border-color:var(--amber)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input{max-width:260px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:500}
+.btn:hover{border-color:var(--amber)}
+.btn.pri{background:var(--amber);color:#1b140c;border-color:var(--amber)}
+.btn.pri:hover{background:var(--amber2)}
+.btn.ghost{background:none}
+.btn.danger{color:#f0a08a}
+.btn.sm{padding:5px 10px;font-size:13px}
+.spacer{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--mute);user-select:none}
+button.chip:hover{border-color:var(--dim)}
+.chip.on{background:rgba(227,168,87,.16);border-color:var(--amber);color:var(--amber2)}
+.chip.v.on{background:rgba(143,179,154,.16);border-color:var(--sage);color:#c3dccb}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:rgba(227,168,87,.12);color:var(--amber2)}
+.tag.v{background:rgba(143,179,154,.13);color:#b9d5c2}
+.tag.hit{outline:1px solid currentColor}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card:hover{border-color:#4d4237}
+.card h3{margin:0;font-family:"Noto Serif TC";font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.price{color:var(--amber);letter-spacing:1px}
+.price i{color:var(--line);font-style:normal}
+.note{font-size:13px;color:var(--mute);background:var(--bg);border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:12px;color:var(--dim);min-width:34px}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--mute);font-family:"Noto Sans TC";font-weight:500}
+.badge.sample{background:rgba(185,139,181,.15);color:var(--plum)}
+.rel{font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(217,102,59,.15);color:#f0a585}
+.actions{display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.suggest{border-top:1px dashed var(--line);padding-top:9px;font-size:13px;color:var(--mute)}
+.suggest b{color:var(--ink);font-weight:500}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:40px;text-align:center;color:var(--mute)}
+.stars{color:var(--amber);letter-spacing:1px}
+/* match */
+.mgrid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+@media (max-width:820px){.mgrid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h4{margin:0 0 10px;font-size:14px;color:var(--mute);font-weight:500;letter-spacing:.05em}
+.pick{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.pick label{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.pick label:hover{background:var(--panel2)}
+.pick label.on{border-color:var(--amber);background:rgba(227,168,87,.08)}
+.pick input{width:auto;accent-color:var(--amber)}
+.pick small{color:var(--dim);display:block;font-size:12px}
+.result{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.result.top{border-color:var(--amber);box-shadow:0 0 0 1px rgba(227,168,87,.25),0 10px 40px -20px rgba(227,168,87,.5)}
+.score{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:"Noto Serif TC";font-weight:900;font-size:17px;background:conic-gradient(var(--amber) calc(var(--p)*1%),var(--panel2) 0)}
+.score span{width:42px;height:42px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.why{font-size:13px;color:var(--mute);margin-top:4px}
+.why .ok{color:#b9d5c2}.why .no{color:#e89a80}
+@media (max-width:560px){.result{grid-template-columns:44px 1fr}.result .actions{grid-column:1/-1}.score{width:44px;height:44px}.score span{width:36px;height:36px}}
+/* log */
+.log{display:flex;flex-direction:column;gap:10px}
+.logitem{display:grid;grid-template-columns:96px 1fr auto;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;align-items:center}
+.logitem time{font-family:"Noto Serif TC";color:var(--amber2)}
+@media (max-width:560px){.logitem{grid-template-columns:1fr}}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(8,6,4,.72);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto;z-index:20}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:100%;max-width:640px;padding:22px}
+.modal h2{margin:0 0 16px;font-family:"Noto Serif TC";font-size:22px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f .full{grid-column:1/-1}
+.f label>span{display:block;font-size:12px;color:var(--mute);margin-bottom:5px}
+@media (max-width:560px){.f{grid-template-columns:1fr}}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:9px 16px;border-radius:999px;font-size:13px;z-index:30;color:var(--mute)}
+.toast.warn{color:#f0a585;border-color:#6b3a28}
+.io textarea{min-height:180px;font-family:ui-monospace,monospace;font-size:12px}
+/* ===== Morandi palette ===== */
+:root{
+  --bg:#e8e3dc; --panel:#f3efe9; --panel2:#e4ded5; --line:#d4ccc1;
+  --ink:#4e4842; --mute:#857b71; --dim:#a89e93;
+  --amber:#b2908a; --amber2:#946f68; --ember:#b48676; --sage:#8e9e8a; --plum:#a191a8; --blue:#8d9dab;
+}
+body{background:
+  radial-gradient(900px 500px at 85% -10%,rgba(178,144,138,.18),transparent 60%),
+  radial-gradient(700px 400px at -10% 10%,rgba(141,157,171,.16),transparent 60%),var(--bg)}
+input,select,textarea{background:#fbf9f6}
+h1 .smoke{color:var(--amber2)}
+.stat{box-shadow:0 1px 0 rgba(255,255,255,.6) inset}
+.stat b{color:var(--amber2)}
+.btn.pri{background:var(--amber);color:#fff;border-color:var(--amber)}
+.btn.pri:hover{background:var(--amber2);border-color:var(--amber2)}
+.btn.danger{color:#a5655a}
+.chip.on{background:rgba(178,144,138,.18);border-color:var(--amber);color:var(--amber2)}
+.chip.v.on{background:rgba(142,158,138,.2);border-color:var(--sage);color:#5f7059}
+.tag{background:rgba(178,144,138,.18);color:#86625b}
+.tag.v{background:rgba(142,158,138,.2);color:#5f7059}
+.card{box-shadow:0 6px 20px -14px rgba(78,72,66,.35)}
+.card:hover{border-color:#c2b8ab}
+.price{color:var(--amber2)}
+.stars{color:#c0a37a}
+.note{background:var(--panel2)}
+.badge.sample{background:rgba(161,145,168,.2);color:#7d6c85}
+.rel{background:rgba(141,157,171,.2);color:#5f7180}
+.pick label.on{background:rgba(178,144,138,.1)}
+.pick input{accent-color:var(--amber)}
+.result{box-shadow:0 6px 20px -14px rgba(78,72,66,.35)}
+.result.top{border-color:var(--amber);box-shadow:0 0 0 1px rgba(178,144,138,.3),0 12px 34px -18px rgba(148,111,104,.55)}
+.score span{color:var(--amber2)}
+.why .ok{color:#62735d}.why .no{color:#a5655a}
+.logitem time{color:var(--amber2)}
+.mask{background:rgba(78,72,66,.35)}
+.modal{box-shadow:0 30px 80px -30px rgba(78,72,66,.5)}
+.toast{background:var(--ink);color:#f3efe9;border-color:var(--ink)}
+.toast.warn{background:#a5655a;color:#fff;border-color:#a5655a}
+/* ===== Cute rounded font ===== */
+html,body,button,input,select,textarea,h1,h1 small,h2,h3,.stat b,.score,.logitem time{font-family:"Huninn","Noto Sans TC",system-ui,sans-serif}
+h1{font-weight:400;font-size:32px;letter-spacing:.06em}
+h2,h3,.card h3,.stat b,.score,.logitem time{font-weight:400}
+nav button,.btn,.result div[style*="font-weight:700"]{font-weight:400}
+.card h3{font-size:20px}
+body{letter-spacing:.02em}
+.crow{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:6px;margin-bottom:6px}
+@media (max-width:560px){.crow{grid-template-columns:1fr 1fr}.crow input[data-c=info]{grid-column:1/2}}
+.contacts{display:flex;flex-direction:column;gap:2px}
+.kind{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:400;white-space:nowrap}
+.tag.pv{background:#5a524b;color:#f3efe9}
+.chip.pv.on{background:#5a524b;border-color:#5a524b;color:#f3efe9}
+.row.priv{border-top:1px dashed var(--line);padding-top:8px}
+.tag.vt{background:rgba(141,157,171,.2);color:#5f7180}
+.tag.no{background:rgba(165,101,90,.13);color:#9a5d52}
+.kind.walk{background:rgba(142,158,138,.22);color:#5f7059}
+.kind.studio{background:rgba(161,145,168,.22);color:#76657e}
+.cool{font-size:13px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}
+.snow{color:#7b95a8;letter-spacing:1px}.snow i{font-style:normal;color:var(--line)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">{"shops":[],"guests":[],"visits":[]}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(async function(){
+  const root=document.getElementById('root');
+  const sb=supabase.createClient(YQ.url,YQ.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  window.yqSb=sb;
+  const box=(inner)=>{root.innerHTML='<div style="max-width:380px;margin:12vh auto;padding:28px;background:#f3efe9;border:1px solid #d4ccc1;border-radius:22px;font-family:Huninn,sans-serif;color:#4e4842">'+inner+'</div>'};
+  function loginForm(msg){
+    box('<h2 style="margin:0 0 6px;font-weight:400">煙圈看板</h2><p style="color:#857b71;margin:0 0 18px;font-size:14px">只有你可以登入</p>'+
+      (msg?'<p style="color:#a5655a;font-size:14px">'+msg+'</p>':'')+
+      '<form id="lf"><input id="le" type="email" autocomplete="username" placeholder="Email" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d4ccc1;border-radius:12px;margin-bottom:10px;font-size:16px">'+
+      '<input id="lp" type="password" autocomplete="current-password" placeholder="密碼" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d4ccc1;border-radius:12px;margin-bottom:14px;font-size:16px">'+
+      '<button style="width:100%;padding:12px;border:0;border-radius:12px;background:#b2908a;color:#fff;font-size:16px">登入</button></form>');
+    document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();
+      const {error}=await sb.auth.signInWithPassword({email:document.getElementById('le').value.trim(),password:document.getElementById('lp').value});
+      if(error)loginForm('登入失敗：'+error.message);else location.reload()});
+  }
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){loginForm();return}
+  box('<p>載入中…</p>');
+  const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args||{});if(error){const e=new Error(error.message);e.code=error.code;throw e}return data};
+  let isOwner=false;try{isOwner=await rpc('yq_whoami')}catch(_){}
+  if(!isOwner){await sb.auth.signOut();loginForm('這個帳號沒有權限');return}
+  const st=await rpc('yq_get_doc',{p_name:'state'}),pv=await rpc('yq_get_doc',{p_name:'private'});
+  const V={state:st.version||0,private:pv.version||0};let PRIV=pv.doc;
+  document.getElementById('state').textContent=JSON.stringify(st.doc||{shops:[],guests:[],visits:[]}).replace(/</g,'\\u003c');
+  let pendingIds=[];
+  const conflict=()=>{alert('看板在別的地方被改過了，會重新載入最新版本');location.reload()};
+  const api={
+    artifact:{publish:async html=>{
+      const m=html.match(/<script id="state" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw {code:'bad'};
+      const doc=JSON.parse(m[1]);
+      try{V.state=await rpc('yq_save_doc',{p_name:'state',p_doc:doc,p_version:V.state})}catch(e){if(/conflict/.test(e.message)){conflict();throw {code:'conflict'}}throw e}
+      if(pendingIds.length){const ids=pendingIds;pendingIds=[];try{await rpc('yq_mark_done',{p_ids:ids})}catch(_){pendingIds=ids}}
+    }},
+    db:{doc:()=>({
+      onSnapshot:(next)=>{setTimeout(()=>next({exists:!!PRIV,data:()=>PRIV||{}}),0);return()=>{}},
+      set:async body=>{try{V.private=await rpc('yq_save_doc',{p_name:'private',p_doc:body,p_version:V.private});PRIV=body}catch(e){if(/conflict/.test(e.message))conflict();throw e}}
+    })},
+    user:{id:async()=>'owner',isOwner:async()=>true,canEdit:async()=>true},
+    sample:{json:async(prompt,opts)=>{
+      const {data,error}=await sb.functions.invoke('yq-ai',{body:{prompt,tier:(opts&&opts.modelTier)||'quick'}});
+      if(error||!data||data.error){const e=new Error((data&&data.error)||(error&&error.message)||'ai failed');e.code='ai_failed';throw e}
+      return data.result}}
+  };
+  window.claude={use:async n=>api[n]||null};
+  root.innerHTML='';
+  const s=document.createElement('script');s.textContent=document.getElementById('app-js').textContent;document.body.appendChild(s);
+  // 自動匯入朋友／店家送出的表單
+  try{const list=await rpc('yq_pending');
+    if(list&&list.length){
+      const txt=list.map(x=>x.payload).join('\n\n');
+      const b=document.querySelector('[data-act="paste-form"]');
+      if(b){b.click();await new Promise(r=>setTimeout(r,80));const ta=document.querySelector('#mform textarea[name="paste"]');const f=document.getElementById('mform');
+        if(ta&&f){ta.value=txt;pendingIds=list.map(x=>x.id);f.requestSubmit()}}
+    }}catch(e){console.warn(e)}
+  window.yqLogout=async()=>{await sb.auth.signOut();location.reload()};
+})();
+</script>
+<script id="app-js" type="text/yq-app">
+(function(){
+const FLAVORS=['木','果','茶','花','香水','奶','甜點','酒調'];
+const DENS=['濃煙','不能太濃'];
+const GENDER=['男','女','其他','不透露'];
+const SDENS=['可作濃煙','不濃煙擔當'];
+const SHOP_FORM=new URL('shop.html',location.href).href;
+const PUBLIC_BOARD=new URL('board.html',location.href).href;
+const normIG=ig=>String(ig||'').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//,'').replace(/^@+/,'').replace(/\/+$/,'').replace(/\s+/g,'');
+async function igHash(ig){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('shisha-circle-v1:'+normIG(ig)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
+const LINK_KEY='a4d7a173cf46a5e9782d8878c8ac938b';
+function recoLink(g){const T=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'],D=['','濃煙','不能太濃'];
+  const a=String(g.area||'').split(/[、,，\/\s]+/).filter(Boolean).flatMap(t=>/^(台|臺)北(市)?(全區)?$/.test(t)?T:[t]).filter(t=>T.includes(t));
+  const c=effCool(g);let x=0n;const put=(v,b)=>{x=(x<<BigInt(b))|BigInt(v)};const mask=(L,sel)=>L.reduce((m,f,i)=>m|((sel||[]).includes(f)?1<<i:0),0);
+  put((g.flavors||[]).includes('酒調')?1:0,1);put(c==null?7:c,3);put(Math.max(0,D.indexOf(g.dens||'')),2);put(mask(FLAVORS.slice(0,7),g.flavors),7);put(mask(VIBES,g.vibes),12);put(mask(T,a),12);put(Math.min(255,Math.round((+g.budget||0)/50)),8);put(g.level==='新手'?1:0,1);
+  return PUBLIC_BOARD+'#u-'+x.toString(16).padStart(12,'0')+'-'+LINK_KEY}
+const FB_FORM=new URL('feedback.html',location.href).href;
+const sanId=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fbLink=(v,g)=>FB_FORM+'#f-'+sanId(v.id)+'-'+sanId(g.id)+'-'+hexOf((shopById(v.shopId)||{name:'水煙店'}).name);
+const fbList=v=>v&&v.feedback?Object.entries(v.feedback):[];
+const fbTxt=v=>fbList(v).map(([gid,f])=>'｜'+((guestById(gid)||{}).name||'朋友')+'回饋'+f.r+'星'+(f.t?'：'+String(f.t).slice(0,150):'')).join('');
+const shopFb=id=>S.visits.filter(v=>v.shopId===id).flatMap(v=>fbList(v).map(x=>x[1]));
+const hexOf=s=>[...new TextEncoder().encode(String(s||''))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const TPE=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'];
+const areaTok=x=>String(x||'').split(/[、,，\/\s]+/).map(t=>t.trim()).filter(Boolean);
+function areaOpts(){const s=new Set(TPE);[...S.shops,...S.guests].forEach(x=>areaTok(x.area).forEach(t=>s.add(t)));return [...s]}
+const shopLink=s=>SHOP_FORM+'#s-'+String(s.id).toLowerCase().replace(/[^a-z0-9]/g,'')+'-'+hexOf(s.name);
+const LIKE=f=>'偏好'+f+'風味',DISL=f=>'不偏好'+f+'風味';
+const FEAT=f=>'較多'+f+'風味煙草';const FEATS=FLAVORS.map(FEAT);
+const VIBES=['安靜聊天','熱鬧派對','包廂','有DJ/音樂','可喝酒','有餐點','適合談事','新手友善','深夜營業','戶外/露台','可看球賽','網美拍照'];
+const PRICE=['','$ 500以下','$$ 500–800','$$$ 800–1200','$$$$ 1200以上'];
+const SHOP_REL=['新認識','熟','老闆好友'];
+const GUEST_REL=['認識','朋友','熟客','核心人脈'];
+const LEVELS=['新手','偶爾','常客','老手'];
+const COOL=['不涼','微涼','小涼','中涼','很涼','極涼'];
+const hasV=v=>v!=null&&v!=='';
+const SMOKE=['不抽','偶爾抽','每天抽'];
+const SMOKE_T=['香菸','電子煙','加熱菸','手捲菸','雪茄/菸斗'];
+function effCool(g){return hasV(g.cool)?+g.cool:((g.smokeTypes||[]).includes('電子煙')?3:null)}
+function coolBar(n){n=+n||0;return '<span class="snow">'+'❄'.repeat(n)+'<i>'+'❄'.repeat(5-n)+'</i></span>'}
+function parseHours(h){const m=String(h||'').match(/(\d{1,2}):(\d{2})\s*[–\-~～至到]\s*(\d{1,2}):(\d{2})/);return m?[m[1].padStart(2,'0')+':'+m[2],m[3].padStart(2,'0')+':'+m[4]]:['','']}
+function hoursTxt(h){const p=parseHours(h);if(!p[0])return h;return p[0]+' – '+(p[1]<=p[0]?'隔天 ':'')+p[1]}
+function timeOpts(v,close){const t=[];for(let i=0;i<48;i++)t.push(String(Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00'));if(v&&!t.includes(v)){t.push(v);t.sort()}return '<option value="">'+(close?'關門':'開門')+'</option>'+t.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')}
+function coolOpts(v){return '<option value="">—</option>'+COOL.map((t,i)=>'<option value="'+i+'"'+(hasV(v)&&+v===i?' selected':'')+'>'+i+'｜'+t+'</option>').join('')}
+
+let S; try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S={shops:[],guests:[],visits:[]}}
+S.shops=S.shops||[];S.guests=S.guests||[];S.visits=S.visits||[];S.meta=S.meta||{};
+const LEG=[0,500,800,1200,1600];
+const FMAP={'酒味':'酒調','奶香':'奶','甜點':'甜點','水果':'果','莓果':'果','柑橘':'果','茶香':'茶','花香':'花'};
+[...S.shops,...S.guests].forEach(x=>{x.flavors=[...new Set((x.flavors||[]).map(t=>FLAVORS.includes(t)?t:FMAP[t]).filter(Boolean))]});
+S.shops.forEach(s=>{if(s.pipe==null&&s.price){s.pipe=LEG[s.price];s.minCharge=0}delete s.price});
+S.guests.forEach(g=>{if(g.budget&&g.budget<=4)g.budget=LEG[g.budget]});
+S.shops.forEach(s=>{if(!Array.isArray(s.contacts))s.contacts=s.contact?[{name:'',role:'',info:s.contact}]:[];delete s.contact;if(!s.kind)s.kind='店面'});
+const ui={tab:'shops',q:'',ftag:[],sel:[],modal:null,toast:null,perPipe:4,withMe:true,kindF:'全部'};
+try{const t=sessionStorage.getItem('shisha_tab');if(t)ui.tab=t;const m=sessionStorage.getItem('shisha_sel');if(m)ui.sel=JSON.parse(m);const pp=sessionStorage.getItem('shisha_pp');if(pp)ui.perPipe=+pp;const wm=sessionStorage.getItem('shisha_wm');if(wm)ui.withMe=wm==='1'}catch(e){}
+
+let art=null,artReady=false;
+(async()=>{try{art=await claude.use('artifact')}catch(e){art=null}artReady=true;if(!art)toast('目前是唯讀檢視，修改不會被保存','warn')})();
+
+/* ---------- auto rating from notes (asks Claude) ---------- */
+let sampler=null;(async()=>{try{sampler=await claude.use('sample')}catch(_){sampler=null}const wait=()=>artReady?maybeAutoRate():setTimeout(wait,500);setTimeout(wait,1500)})();
+const RATE_EVERY={'1d':864e5,'7d':6048e5,'30d':2592e6,'manual':Infinity};
+function dirtyShops(){return S.shops.filter(s=>s.rateDirty&&(s.notes||'').trim())}
+async function rateBatch(){const list=dirtyShops();const vDirty=!!S.meta.visitsDirty;if(!sampler||(!list.length&&!vDirty))return 0;
+  const now=new Date(),curQ=now.getFullYear()+'-Q'+Math.ceil((now.getMonth()+1)/3);
+  const vs=S.visits.filter(v=>qOf(v.date)===curQ).sort((a,b)=>a.date.localeCompare(b.date)).slice(-80);
+  const doSum=vDirty&&vs.length>0;
+  const vAll=S.visits.filter(v=>(v.note||'').trim()||fbList(v).length).sort((a,b)=>a.date.localeCompare(b.date)).slice(-80);const doTags=vDirty&&vAll.length>0&&!!pref&&privState==='on';
+  if(!list.length&&!doSum&&!doTags){S.meta=Object.assign({},S.meta,{visitsDirty:false});return 0}
+  toast('✨ 批次整理中…');
+  let prompt='你是水煙圈的助理，請一次完成下面的工作，只輸出一個 JSON 物件。\n';
+  if(list.length)prompt+='一、店家評分：根據每間店的備註，評估它對客人的整體吸引力，各給 1 到 5 的整數分數，並用 20 字內的繁體中文說明理由。備註多是店家自己寫的宣傳，請保守評分：空泛的宣傳詞給 3 分左右，具體的優點（優惠、客製化、服務）才加分，負面或不確定的資訊扣分。\n'+list.map(s=>'id：'+s.id+'｜店名：'+s.name+'｜備註：<<<'+String(s.notes).slice(0,800)+'>>>').join('\n')+'\n';
+  if(doSum)prompt+='二、帶客紀錄摘要：用繁體中文寫本季（'+curQ+'）的帶客摘要，150 字以內，重點是常去哪些店、常帶誰、心得裡反覆出現的事（好的和要注意的），最後給一句下次的建議。\n'+vs.map(v=>v.date+'｜'+((shopById(v.shopId)||{}).name||'已刪除的店')+'｜'+(((v.guestIds||[]).map(id=>(guestById(id)||{}).name).filter(Boolean).join('、'))||'自己去')+(v.note?'｜心得：'+String(v.note).slice(0,200):'')+fbTxt(v)).join('\n')+'\n';
+  if(doTags)prompt+='三、紀錄標籤：根據下面帶客紀錄的心得，分別替出現的客人和店家各整理最多 4 個簡短標籤（每個 2～4 字，越短越好，繁體中文），只描述心得裡真的有提到的特點，例如「好聊」「煙順」「常遲到」。注意主詞：描述煙店人員（煙師、老闆、店長、店員、外場）或店裡環境、煙品、飲料的內容，一律標在那間店上（例如「煙師細心」「老闆熱情」）；只有描述客人本人的才標在客人上。同一個人或店不要給意思重複的標籤；整份輸出用詞要一致，意思相同的統一成同一個說法'+(()=>{const v=[...new Set([...Object.values((P.vtags||{}).guest||{}).flat(),...Object.values((P.vtags||{}).shop||{}).flat(),...(P.tagLib||[])])].slice(0,60);return v.length?'，優先沿用這些既有用詞：'+v.join('、'):''})()+'。心得沒提到的人或店就不要給。\n'+vAll.map(v=>{const s=shopById(v.shopId);return v.date+'｜店：'+(s?s.name+'(id:'+s.id+')':'已刪除')+'｜客：'+(((v.guestIds||[]).map(id=>{const g=guestById(id);return g?g.name+'(id:'+g.id+')':''}).filter(Boolean).join('、'))||'無')+'｜心得：'+String(v.note||'').slice(0,200)+fbTxt(v)}).join('\n')+'\n'+(()=>{const staff=S.shops.filter(s=>(s.contacts||[]).some(c=>c.name));if(!staff.length)return '';return '店家人員名單（心得裡提到這些名字時，通常是在說那間店的人員，標在那間店上；一個名字如果也是客人，就看上下文：在他自己的店、描述的是泡煙或服務就標店，是以客人身分同行就標客人）：\n'+staff.map(s=>s.name+'(id:'+s.id+')：'+s.contacts.filter(c=>c.name).map(c=>c.name+(c.role?'（'+c.role+'）':'')).join('、')).join('\n')+'\n'})();
+  prompt+='輸出格式：{"shops":[{"id":"店的 id","rating":整數,"why":"理由"}],"summary":"摘要文字","shopTags":[{"id":"店的 id","tags":["標籤"]}],"guestTags":[{"id":"客人的 id","tags":["標籤"]}]}。沒有要做的部分就給空陣列或空字串。';
+  try{const r=(await sampler.json(prompt,{modelTier:'quick'}))||{};const arr=Array.isArray(r)?r:(Array.isArray(r.shops)?r.shops:[]);let n=0;
+    arr.forEach(x=>{const s=x&&shopById(x.id);const v=Math.max(0,Math.min(5,Math.round(+(x&&x.rating)||0)));if(s&&v){s.rating=v;s.ratingWhy=String(x.why||'').slice(0,60);s.ratingAuto=true;s.rateDirty=false;n++}});
+    const meta={lastRate:now.toISOString()};let summed=false;
+    if(doSum&&r.summary){meta.visitSummary=String(r.summary).slice(0,800);meta.visitSummaryQ=curQ;meta.visitSummaryAt=now.toISOString();meta.visitsDirty=false;summed=true}
+    let tagged=0;if(doTags&&pref&&(Array.isArray(r.shopTags)||Array.isArray(r.guestTags))){const clean=(a,ex)=>{const out=[];(Array.isArray(a)?a:[]).map(t=>String(t).trim().replace(/[，。、,.\s]/g,'').slice(0,6)).filter(Boolean).forEach(t=>{if((ex||[]).includes(t))return;if(out.some(o=>o===t||o.includes(t)||t.includes(o)))return;out.push(t)});return out.slice(0,4)};
+      const vt={guest:{},shop:{}};
+      (r.shopTags||[]).forEach(x=>{const s=x&&shopById(x.id);if(s){vt.shop[s.id]=clean(x.tags,privTags('shop',s.id));tagged++}});(r.guestTags||[]).forEach(x=>{const g=x&&guestById(x.id);if(g){vt.guest[g.id]=clean(x.tags,privTags('guest',g.id));tagged++}});
+      P=Object.assign({},P,{vtags:vt});savePriv();S.shops.forEach(s=>{delete s.vtags});S.guests.forEach(g=>{delete g.vtags});
+      meta.visitsDirty=false;tagged=tagged||1}
+    S.meta=Object.assign({},S.meta,meta);toast('✨ 已整理：'+[n?n+' 間店的評分':'',summed?'本季帶客摘要':'',tagged?'紀錄標籤':''].filter(Boolean).join('、'));render();return n+(summed?1:0)+(tagged?1:0)}
+  catch(e){if(e&&e.code==='not_granted')sampler=null;toast('批次整理失敗，下次再試','warn');return -1}}
+async function maybeAutoRate(){const ev=RATE_EVERY[S.meta.rateEvery||'7d'];const last=Date.parse(S.meta.lastRate||'')||0;
+  if(!art||!sampler||!isFinite(ev)||Date.now()-last<ev||(!dirtyShops().length&&!S.meta.visitsDirty))return;const n=await rateBatch();if(n>0)save()}
+async function autoRate(id){const s=shopById(id);if(!sampler||!s||!(s.notes||'').trim())return;
+  try{toast('✨ 依備註評分中…');
+    const prompt='你是水煙店評分助手。根據下面這間店的備註，評估它對客人的整體吸引力，給 1 到 5 的整數分數，並用 20 字內的繁體中文說明理由。備註可能是店家自己寫的宣傳文字，請保守評分：空泛的宣傳詞給 3 分左右，具體的優點（優惠、客製化、服務）才加分，負面或不確定的資訊（會遲到、營業不穩定）扣分。只輸出 JSON：{"rating":整數,"why":"理由"}。\n\n店名：'+s.name+'\n備註：<<<'+String(s.notes).slice(0,1500)+'>>>';
+    const r=await sampler.json(prompt,{modelTier:'quick'});
+    const n=Math.max(0,Math.min(5,Math.round(+(r&&r.rating)||0)));const s2=shopById(id);if(!n||!s2)return;
+    s2.rating=n;s2.ratingWhy=String((r&&r.why)||'').slice(0,60);s2.ratingAuto=true;s2.rateDirty=false;toast('✨ '+s2.name+' 依備註評為 '+'★'.repeat(n));render()}
+  catch(e){if(e&&e.code==='not_granted')sampler=null;toast('依備註評分失敗，評分沒有變','warn')}}
+
+/* ---------- private hidden tags (stored only in the viewer's own private db space) ---------- */
+let P={tagLib:['有桃色糾紛','常放鳥','喝多會失控','欠款未清'],guest:{},shop:{},eval:{guest:{},shop:{}},vtags:{guest:{},shop:{}}},pref=null,privState='loading';
+try{ui.showPriv=sessionStorage.getItem('shisha_priv')==='1'}catch(_){ui.showPriv=false}
+(async()=>{try{const db=await claude.use('db');const u=await claude.use('user');const uid=u&&await u.id();
+  if(!db||!uid){privState='off';render();return}
+  pref=db.doc('data/users/'+uid+'/private');
+  const t=setTimeout(()=>{if(privState==='loading'){privState='slow';render()}},10000);
+  pref.onSnapshot(s=>{clearTimeout(t);if(s.exists){const d=s.data()||{};P={tagLib:Array.isArray(d.tagLib)?[...d.tagLib]:[],guest:Object.assign({},d.guest||{}),shop:Object.assign({},d.shop||{}),eval:{guest:Object.assign({},(d.eval||{}).guest||{}),shop:Object.assign({},(d.eval||{}).shop||{})},vtags:{guest:Object.assign({},(d.vtags||{}).guest||{}),shop:Object.assign({},(d.vtags||{}).shop||{})}}}privState='on';render()},()=>{clearTimeout(t);privState='off';render()});
+}catch(_){privState='off';render()}})();
+let privBusy=Promise.resolve();
+function savePriv(){if(!pref)return;const body=JSON.parse(JSON.stringify(P));privBusy=privBusy.then(()=>pref.set(body)).then(()=>toast('🔒 已儲存（只有你看得到）'),()=>toast('隱藏標籤儲存失敗','warn'))}
+function privTags(kind,id){return (P[kind]&&P[kind][id])||[]}
+function privEval(kind,id){return (P.eval&&P.eval[kind]&&P.eval[kind][id])||{r:0,t:''}}
+function evalHtml(kind,id){const e=privEval(kind,id);if(!e.r&&!e.t)return '';return '<div class="note" style="border-left:3px solid #5a524b"><span style="font-size:12px;color:var(--dim)">💬 圈內評價</span> '+(e.r?'<span class="stars">'+'★'.repeat(e.r)+'<span style="color:var(--line)">'+'★'.repeat(5-e.r)+'</span></span>':'')+(e.t?'<br>'+esc(e.t):'')+'</div>'}
+function privVtags(kind,id){return (P.vtags&&P.vtags[kind]&&P.vtags[kind][id])||[]}
+function vtagsHtml(kind,id){const t=privVtags(kind,id);return t.length?'<div class="row"><span class="lbl" title="從帶客紀錄整理">📝</span>'+t.map(x=>'<span class="tag pv">'+esc(x)+'</span>').join('')+'</div>':''}
+function privOn(){return ui.showPriv&&privState==='on'}
+function privRow(kind,id){if(!privOn())return '';const t=privTags(kind,id);return '<div class="row priv"><span class="lbl">🔒</span>'+(t.length?t.map(x=>'<span class="tag pv">'+esc(x)+'</span>').join(''):'<span style="font-size:12px;color:var(--dim)">沒有隱藏標籤</span>')+'<button class="btn sm ghost" data-act="priv-edit" data-kind="'+kind+'" data-id="'+id+'" style="margin-left:auto">編輯</button></div>'+vtagsHtml(kind,id)+evalHtml(kind,id)}
+function privBtn(){if(privState==='off')return '';return '<button class="btn sm'+(ui.showPriv?' pri':'')+'" data-act="priv-toggle" style="align-self:center" title="顯示／收起隱藏標籤">'+(ui.showPriv?'🔓 隱藏標籤顯示中':'🔒')+'</button>'}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const shopById=id=>S.shops.find(s=>s.id===id);
+const guestById=id=>S.guests.find(g=>g.id===id);
+let MINP=0;
+function pairCompat(a,b){let pts=0,max=0;const ok=[],bad=[];
+  const ca=effCool(a),cb=effCool(b);
+  if(ca!=null&&cb!=null){const d=Math.abs(ca-cb);max+=40;pts+=40*Math.max(0,1-d/3);if(d>=2)bad.push('涼度差 '+d+' 級（'+COOL[ca]+' vs '+COOL[cb]+'）');else ok.push(d?'涼度接近':'涼度一樣');}
+  if(a.dens||b.dens){max+=25;if(a.dens&&b.dens){if(a.dens===b.dens){pts+=25;ok.push('煙量一致')}else bad.push('煙量衝突（'+a.dens+' vs '+b.dens+'）')}else pts+=17;}
+  const A=(a.flavors||[]).filter(t=>FLAVORS.includes(t)),B=(b.flavors||[]).filter(t=>FLAVORS.includes(t)),DA=a.dislikes||[],DB=b.dislikes||[];
+  const conf=[...A.filter(t=>DB.includes(t)).map(t=>a.name+'偏好、'+b.name+'不偏好'+t),...B.filter(t=>DA.includes(t)).map(t=>b.name+'偏好、'+a.name+'不偏好'+t)];
+  if(A.length||B.length||DA.length||DB.length){max+=35;const common=A.filter(t=>B.includes(t));const base=(A.length&&B.length)?common.length/Math.min(A.length,B.length):0.5;
+    pts+=35*Math.max(0,Math.min(1,0.3+0.7*base-0.35*conf.length));
+    if(common.length)ok.push('都偏好'+common.join('、'));if(conf.length)bad.push('口味衝突：'+conf.join('；'));}
+  return{score:max?Math.round(pts/max*100):null,ok,bad};}
+function groupPipes(gs,cap){const groups=[];gs.forEach(g=>{let put=false;for(const gr of groups){if(gr.length<cap&&gr.every(o=>{const c=pairCompat(g,o).score;return c==null||c>=55})){gr.push(g);put=true;break}}if(!put)groups.push([g])});return groups}
+function costPer(shop,n,perPipe){
+  if(!shop.pipe&&!shop.minCharge)return null;
+  n=Math.max(1,n);perPipe=perPipe||4;
+  const pipes=Math.max(1,Math.ceil(n/perPipe),MINP||0);
+  const share=(shop.pipe||0)*pipes/n,mc=+shop.minCharge||0;
+  let c=shop.offset?Math.max(share,mc):share+mc;
+  if(shop.svc)c*=1.1;
+  return{per:Math.round(c),pipes,n};
+}
+function kindBadge(s){return s.kind==='工作室'?'<span class="kind studio">📅 工作室・要預約</span>':'<span class="kind walk">🚪 店面・直接去</span>'}
+function costLine(s){const p=[];if(s.pipe)p.push('一壺 $'+s.pipe);if(s.minCharge)p.push('低消 $'+s.minCharge+'/人'+(s.offset?'（壺費可抵）':''));if(s.svc)p.push('+10%服務費');return p.join(' · ')}
+
+/* ---------- persistence ---------- */
+let saveTimer=null;
+function save(){
+  render();
+  try{sessionStorage.setItem('shisha_tab',ui.tab);sessionStorage.setItem('shisha_sel',JSON.stringify(ui.sel))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(doPublish,700);
+}
+async function doPublish(){
+  if(!artReady){saveTimer=setTimeout(doPublish,500);return}
+  if(!art){toast('唯讀檢視：這次修改沒有保存','warn');return}
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const css=document.getElementById('app-css').textContent;
+  const js=document.getElementById('app-js').textContent;
+  const html='<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>煙圈看板 · 水煙人脈</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">\n<style id="app-css">'+css+'</style>\n</head>\n<body>\n<div id="root"></div>\n<script id="state" type="application/json">'+json+'</'+'script>\n<script id="app-js">'+js+'</'+'script>\n</body>\n</html>';
+  try{toast('儲存中…');await art.publish(html)}
+  catch(e){const c=e&&(e.code||e.message)||'';
+    if(/conflict/.test(c))toast('別處同時有修改，已載入最新版本','warn');
+    else if(/not_granted|not_writer/.test(c))toast('你只有檢視權限，修改沒有保存','warn');
+    else toast('儲存失敗，請再試一次','warn');}
+}
+let toastT;
+function toast(msg,kind){ui.toast={msg,kind};render();clearTimeout(toastT);toastT=setTimeout(()=>{ui.toast=null;render()},2600)}
+
+/* ---------- matching ---------- */
+const NEAR={"中正區": ["中和區", "中山區", "大同區", "大安區", "萬華區"], "大同區": ["中山區", "中正區", "士林區", "萬華區"], "中山區": ["中正區", "內湖區", "士林區", "大同區", "大安區", "松山區"], "大安區": ["中山區", "中正區", "信義區", "文山區", "松山區"], "萬華區": ["中和區", "中正區", "大同區"], "中和區": ["中正區", "萬華區"], "士林區": ["中山區", "內湖區", "北投區", "大同區"], "松山區": ["中山區", "信義區", "內湖區", "南港區", "大安區"], "內湖區": ["中山區", "南港區", "士林區", "松山區"], "信義區": ["南港區", "大安區", "文山區", "松山區"], "南港區": ["信義區", "內湖區", "文山區", "松山區"], "文山區": ["信義區", "南港區", "大安區"], "北投區": ["士林區"]};const near=(a,b)=>(NEAR[a]||[]).includes(b);
+function scoreShop(shop,guests,n){
+  if(!guests.length)return{score:0,reasons:[]};
+  let pts=0,max=0;const reasons=[];
+  const fl=new Map(),vb=new Map();
+  guests.forEach(g=>{(g.flavors||[]).forEach(t=>fl.set(t,(fl.get(t)||0)+1));(g.vibes||[]).forEach(t=>vb.set(t,(vb.get(t)||0)+1))});
+  const UNK=0.4;const add=(w,s)=>{pts+=w*s;max+=w};
+  // vibes (25): 80% how much of what guests want + 20% focus (ticking everything counts less)
+  const wantV=[...vb.keys()];const sv=shop.vibes||[];
+  if(wantV.length){if(sv.length){const hit=wantV.filter(t=>sv.includes(t));const w=wantV.reduce((a,t)=>a+vb.get(t),0),h=hit.reduce((a,t)=>a+vb.get(t),0);
+      add(25,0.8*h/w+0.2*hit.length/sv.length);
+      if(hit.length)reasons.push(['ok','氣氛：'+hit.join('、')+'（'+hit.length+'/'+wantV.length+'）']);else reasons.push(['no','氣氛沒對上']);}
+    else{add(25,UNK);reasons.push(['no','店家還沒填氣氛'])}}
+  // coolness (20): 1 level outside the range still gets partial credit
+  const cg=guests.filter(g=>effCool(g)!=null);
+  if(cg.length){if(hasV(shop.coolMax)){const mn=+shop.coolMin||0,mx=+shop.coolMax;const bad=cg.filter(g=>effCool(g)<mn||effCool(g)>mx);
+      add(20,cg.reduce((a,g)=>{const c=effCool(g);const d=c<mn?mn-c:c>mx?c-mx:0;return a+(d===0?1:d===1?0.4:0)},0)/cg.length);
+      if(!bad.length)reasons.push(['ok','涼度做得到（'+COOL[mn]+'～'+COOL[mx]+'）']);
+      else reasons.push(['no','涼度不合：'+bad.map(g=>g.name+'要'+COOL[effCool(g)]+(hasV(g.cool)?'':'（抽電子煙推估）')).join('、')]);}
+    else{add(20,UNK);reasons.push(['no','店家還沒填涼度'])}}
+  // density (10)
+  const dg=guests.filter(g=>g.dens),sd=shop.sdens||[];
+  if(dg.length){if(sd.length){const need=g=>g.dens==='濃煙'?'可作濃煙':'不濃煙擔當';const okd=dg.filter(g=>sd.includes(need(g)));add(10,okd.length/dg.length);
+      if(okd.length===dg.length)reasons.push(['ok','煙量：'+[...new Set(okd.map(need))].join('、')]);
+      else reasons.push(['no','煙量不合：'+dg.filter(g=>!sd.includes(need(g))).map(g=>g.name+'要'+g.dens).join('、')]);}
+    else add(10,UNK);}
+  // flavors (10): coverage × specialty; dislikes never subtract
+  const sf=shop.flavors||[];const lg=guests.filter(g=>(g.flavors||[]).some(t=>FLAVORS.includes(t)));
+  if(lg.length){if(sf.length){const cov=lg.reduce((a,g)=>{const L=g.flavors.filter(t=>FLAVORS.includes(t));return a+L.filter(t=>sf.includes(t)).length/L.length},0)/lg.length;
+      add(10,cov*(1-0.7*(sf.length-1)/(FLAVORS.length-1)));
+      const hit=[...new Set(lg.flatMap(g=>g.flavors.filter(t=>sf.includes(t))))];
+      if(hit.length)reasons.push(['ok','口味：'+hit.join('、')+(sf.length>2?'（店家勾了 '+sf.length+' 種，比重打折）':'')]);}
+    else add(10,UNK);}
+  // budget (15): graded by how comfortably the per-person cost fits
+  const bs=guests.filter(g=>g.budget);
+  const cost=costPer(shop,n||guests.length+(ui.withMe?1:0),ui.perPipe);
+  if(bs.length){if(cost){const fit=r=>r<=0.7?1:r<=1?1-(r-0.7):Math.max(0,0.7-(r-1)*2);
+      add(15,bs.reduce((a,g)=>a+fit(cost.per/g.budget),0)/bs.length);const over=bs.filter(g=>cost.per>g.budget);
+      if(over.length)reasons.push(['no','超出預算：'+over.map(g=>g.name+'（$'+g.budget+'）').join('、')]);else reasons.push(['ok','預算 OK']);}
+    else{add(15,UNK);reasons.push(['no','店家還沒填價格'])}}
+  // area (25): exact match = full, neighbouring district = half, unknown area = 0
+  const as=guests.filter(g=>g.area);
+  if(as.length){if(shop.area){const gA=g=>areaTok(g.area).flatMap(t=>/^(台|臺)北(市)?(全區)?$/.test(t)?TPE:[t]);const same=as.filter(g=>gA(g).includes(shop.area));const nearG=as.filter(g=>!same.includes(g)&&gA(g).some(t=>near(t,shop.area)));add(25,(same.length+0.5*nearG.length)/as.length);
+      if(same.length)reasons.push(['ok','在'+shop.area+'（'+same.map(g=>g.name).join('、')+'）']);if(nearG.length)reasons.push(['ok','離'+nearG.map(g=>g.name).join('、')+'常去的區域很近']);if(!same.length&&!nearG.length)reasons.push(['no','不在大家常去的區域，也不在附近']);}
+    else{add(25,0);reasons.push(['no','店家還沒填區域'])}}
+  // shop quality (10): your rating + relationship
+  const fbL=shopFb(shop.id),fbA=fbL.length?fbL.reduce((a,x)=>a+x.r,0)/fbL.length:0,rt0=+shop.rating||0,rt=rt0&&fbA?(rt0+fbA)/2:(rt0||fbA),relS=({'新認識':0.3,'熟':0.7,'老闆好友':1})[shop.rel]??0.3;
+  add(10,(rt?rt/5:0.5)*0.6+relS*0.4);
+  if(shop.rel==='老闆好友')reasons.push(['ok','跟老闆熟，好招待']);if(rt0>=4)reasons.push(['ok','你的評分 '+'★'.repeat(rt0)]);if(fbA)reasons.push([fbA>=3.5?'ok':'no','朋友回饋 '+fbA.toFixed(1)+'★（'+fbL.length+'）']);
+  let adj=0;const nb=guests.filter(g=>g.level==='新手');
+  if(nb.length){if((shop.vibes||[]).includes('新手友善'))reasons.push(['ok','新手友善']);else{adj-=5;reasons.push(['no','有新手，店家沒標新手友善（-5）'])}}
+  if(guests.length>=4&&(shop.vibes||[]).includes('包廂')){adj+=3;reasons.push(['ok',guests.length+'人可用包廂'])}
+  let score=max?Math.round(pts/max*100+adj):0;score=Math.max(0,Math.min(100,score));
+  const peach=(privState==='on')?privTags('shop',shop.id).filter(t=>/桃色/.test(t)):[];
+  if(peach.length&&guests.some(g=>g.gender==='女')){score=Math.max(0,score-30);if(privOn())reasons.push(['no','🔒 有女生同行，這間店有「'+peach.join('、')+'」標籤（-30）'])}
+  return{score,reasons,cost};
+}
+function topGuestsFor(shop,n=3){
+  return S.guests.map(g=>({g,s:scoreShop(shop,[g]).score})).filter(x=>x.s>=50).sort((a,b)=>b.s-a.s).slice(0,n);
+}
+function lastVisit(guestId){const v=S.visits.filter(v=>v.guestIds.includes(guestId)).sort((a,b)=>b.date.localeCompare(a.date))[0];return v}
+
+/* ---------- render ---------- */
+function priceHtml(p){p=+p||0;return '<span class="price">'+'$'.repeat(p)+'<i>'+'$'.repeat(4-p)+'</i></span>'}
+function tags(list,cls,hits){return (list||[]).map(t=>'<span class="tag '+(cls||'')+(hits&&hits.includes(t)?' hit':'')+'">'+esc(t)+'</span>').join('')}
+function match(item){
+  const q=ui.q.trim().toLowerCase();
+  if(q){const hay=[item.name,item.area,item.notes,item.contact,...(item.contacts||[]).map(c=>[c.name,c.role,c.info].join(' ')),item.source,item.address,item.kind,item.booking,...(item.flavors||[]),...(item.vibes||[]),...(item.smokeTypes||[]),item.smoke].join(' ').toLowerCase();if(!hay.includes(q))return false}
+  if(ui.ftag.length){const all=[...(item.flavors||[]),...(item.vibes||[])];if(!ui.ftag.every(t=>all.includes(t)))return false}
+  return true;
+}
+function filterBar(addLabel,addAct){
+  return '<div class="bar"><input id="q" placeholder="搜尋名字、區域、備註…" value="'+esc(ui.q)+'"><span class="spacer"></span><button class="btn pri" data-act="'+addAct+'">＋ '+addLabel+'</button></div>'+
+  '<div class="chips" style="margin-bottom:16px">'+FLAVORS.map(t=>'<button class="chip'+(ui.ftag.includes(t)?' on':'')+'" data-ftag="'+esc(t)+'">'+esc(t)+'</button>').join('')+
+  VIBES.map(t=>'<button class="chip v'+(ui.ftag.includes(t)?' on':'')+'" data-ftag="'+esc(t)+'">'+esc(t)+'</button>').join('')+
+  (ui.ftag.length?'<button class="chip" data-act="clearf">✕ 清除篩選</button>':'')+'</div>';
+}
+function shopsView(){
+  const list=S.shops.filter(s=>match(s)&&(ui.kindF==='全部'||s.kind===ui.kindF));
+  let h=filterBar('新增煙店','add-shop').replace('<span class="spacer"></span>','<span class="spacer"></span><button class="btn" data-act="paste-form">📋 貼上店家回覆</button>');
+  {const dn=dirtyShops().length,ev=S.meta.rateEvery||'7d';h+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-6px 0 14px">✨ 批次整理（店家評分＋帶客摘要）：<select id="rateEvery" style="width:auto;padding:4px 8px">'+[['1d','每天最多一次'],['7d','每週最多一次'],['30d','每月最多一次'],['manual','只手動']].map(o=>'<option value="'+o[0]+'"'+(o[0]===ev?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+((dn||S.meta.visitsDirty)?'<span>⏳ '+[dn?'待評分 '+dn+' 間':'',S.meta.visitsDirty?'帶客紀錄待整理':''].filter(Boolean).join('、')+'</span><button class="btn sm" data-act="rate-batch">現在一次整理</button>':'<span>沒有待整理的項目</span>')+(S.meta.lastRate?'<span>上次：'+esc(S.meta.lastRate.slice(0,10))+'</span>':'')+'</div>'}
+  h+='<div class="chips" style="margin:-6px 0 16px">'+[['全部','全部 '+S.shops.length],['店面','🚪 店面（直接去）'],['工作室','📅 工作室（要預約）']].map(k=>'<button class="chip'+(ui.kindF===k[0]?' on':'')+'" data-kindf="'+k[0]+'">'+k[1]+'</button>').join('')+'</div>';
+  if(!S.shops.length)return h+'<div class="empty">還沒有煙店。按「新增煙店」加入你常去的店。</div>';
+  if(!list.length)return h+'<div class="empty">沒有符合條件的煙店</div>';
+  h+='<div class="grid">'+list.map(s=>{
+    const tg=topGuestsFor(s);const visits=S.visits.filter(v=>v.shopId===s.id).length;
+    return '<div class="card"><h3>'+esc(s.name)+kindBadge(s)+(s.sample?'<span class="badge sample">範例</span>':'')+'<span class="rel">'+esc(s.rel||'')+'</span></h3>'+
+    '<div class="meta">'+(s.area?'<span>📍 '+esc(s.area)+'</span>':'')+(s.address?'<span><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(s.address)+'" target="_blank" rel="noopener" style="color:inherit">🏠 '+esc(s.address)+'</a></span>':'')+(costLine(s)?'<span class="price">'+esc(costLine(s))+'</span>':'')+(s.rating?'<span class="stars">'+'★'.repeat(s.rating)+'</span>':'')+(s.hours?'<span>🕘 '+esc(hoursTxt(s.hours))+'</span>':'')+(visits?'<span>帶客 '+visits+' 次</span>':'')+(()=>{const f=shopFb(s.id);return f.length?'<span>👥 朋友回饋 '+(f.reduce((a,x)=>a+x.r,0)/f.length).toFixed(1)+'★（'+f.length+'）</span>':''})()+'</div>'+
+    (s.kind==='工作室'?'<div class="meta">📅 '+esc(s.booking||'需事先預約')+'</div>':'')+
+    ((s.pipe||s.minCharge)?'<div class="meta">💰 '+[2,4,6].map(n=>n+'人 ≈ $'+costPer(s,n,ui.perPipe).per).join('　')+' /人</div>':'')+
+    (hasV(s.coolMax)?'<div class="row"><span class="lbl">涼度</span><span class="cool">'+coolBar(s.coolMax)+COOL[+s.coolMin||0]+' ～ '+COOL[+s.coolMax]+'</span></div>':'')+
+    ((s.vibes.length||(s.flavors||[]).length||(s.sdens||[]).length)?'<div class="row"><span class="lbl">特色</span>'+tags((s.flavors||[]).map(FEAT))+tags(s.sdens||[])+tags(s.vibes,'v')+'</div>':'')+
+    (s.contacts&&s.contacts.length?'<div class="contacts">'+s.contacts.map(c=>'<div class="meta">📷 '+[c.name&&'<b style="color:var(--ink);font-weight:400">'+esc(c.name)+'</b>',c.role&&'<span class="badge">'+esc(c.role)+'</span>',c.info&&esc(c.info)].filter(Boolean).join(' ')+'</div>').join('')+'</div>':'')+
+    (s.notes?'<div class="note">'+esc(s.notes)+'</div>':'')+
+    (s.ratingAuto&&s.ratingWhy?'<div class="meta">✨ 依備註評分：'+esc(s.ratingWhy)+'</div>':'')+
+    (s.rateDirty?'<div class="meta">⏳ 備註有更新，等下次評分</div>':'')+
+    (tg.length?'<div class="suggest">適合帶：'+tg.map(x=>'<b>'+esc(x.g.name)+'</b> '+x.s+'%').join('　')+'</div>':'')+
+    privRow('shop',s.id)+'<div class="actions"><button class="btn sm" data-act="edit-shop" data-id="'+s.id+'">編輯</button><button class="btn sm" data-act="shop-link" data-id="'+s.id+'">📨 專屬表單</button>'+((s.notes||'').trim()?'<button class="btn sm" data-act="rate-now" data-id="'+s.id+'">✨ 依備註評分</button>':'')+'<button class="btn sm ghost danger" data-act="del-shop" data-id="'+s.id+'">刪除</button></div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+function guestsView(){
+  const list=S.guests.filter(match);
+  let h=filterBar('新增客人','add-guest').replace('<span class="spacer"></span>','<span class="spacer"></span><button class="btn" data-act="all-links">📨 全部專屬連結</button><button class="btn" data-act="paste-form">📋 貼上表單回覆</button>');
+  if(!S.guests.length)return h+'<div class="empty">還沒有客人。按「新增客人」記下認識的人和他們的喜好。</div>';
+  if(!list.length)return h+'<div class="empty">沒有符合條件的客人</div>';
+  h+='<div class="grid">'+list.map(g=>{
+    const best=S.shops.map(s=>({s,sc:scoreShop(s,[g]).score})).sort((a,b)=>b.sc-a.sc)[0];
+    const lv=lastVisit(g.id);
+    return '<div class="card"><h3>'+esc(g.name)+(g.sample?'<span class="badge sample">範例</span>':'')+'<span class="rel">'+esc(g.rel||'')+'</span></h3>'+
+    '<div class="meta">'+(g.gender&&g.gender!=='不透露'?'<span>'+(g.gender==='女'?'♀':g.gender==='男'?'♂':'⚧')+' '+esc(g.gender)+'</span>':'')+(g.level?'<span>🔥 '+esc(g.level)+'</span>':'')+(g.area?'<span>📍 '+esc(g.area)+'</span>':'')+(g.budget?'<span>預算 每人 $'+g.budget+' 內</span>':'')+''+'</div>'+
+    (((g.flavors||[]).length||(g.dislikes||[]).length)?'<div class="row"><span class="lbl">口味</span>'+tags((g.flavors||[]).map(LIKE))+tags((g.dislikes||[]).map(DISL),'no')+'</div>':'')+
+    (g.dens?'<div class="row"><span class="lbl">煙量</span>'+tags([g.dens],g.dens==='濃煙'?'':'v')+'</div>':'')+
+    ((g.smoke||(g.smokeTypes||[]).length)?'<div class="row"><span class="lbl">抽菸</span>'+(g.smoke?'<span class="cool">'+esc(g.smoke)+'</span>':'')+tags(g.smokeTypes,'v')+'</div>':'')+
+    (!hasV(g.cool)&&effCool(g)!=null?'<div class="row"><span class="lbl">涼度</span><span class="cool">'+coolBar(3)+'推估中涼以上（抽電子煙）</span></div>':'')+
+    (hasV(g.cool)?'<div class="row"><span class="lbl">涼度</span><span class="cool">'+coolBar(g.cool)+COOL[+g.cool]+'</span></div>':'')+
+    (g.vibes.length?'<div class="row"><span class="lbl">喜歡</span>'+tags(g.vibes,'v')+'</div>':'')+
+    (g.contact?'<div class="meta">📷 IG '+esc(g.contact)+'</div>':'')+
+    (g.notes?'<div class="note">'+esc(g.notes)+'</div>':'')+
+    '<div class="suggest">'+(best&&best.sc>0?'最適合：<b>'+esc(best.s.name)+'</b> '+best.sc+'%':'先新增煙店才能配對')+
+    (()=>{const b=S.guests.filter(o=>o.id!==g.id).map(o=>({o,c:pairCompat(g,o).score})).filter(x=>x.c!=null&&x.c>=75).sort((x,y)=>y.c-x.c).slice(0,3);return b.length?'<br>合得來：'+b.map(x=>'<b>'+esc(x.o.name)+'</b> '+x.c+'%').join('、'):''})()+
+    (lv?'<br>上次一起：'+esc(lv.date)+' @ '+esc((shopById(lv.shopId)||{}).name||'—'):(g.lastMet?'<br>上次見面：'+esc(g.lastMet):''))+'</div>'+
+    privRow('guest',g.id)+'<div class="actions"><button class="btn sm" data-act="match-guest" data-id="'+g.id+'">幫他配對</button><button class="btn sm" data-act="reco-link" data-id="'+g.id+'">📨 專屬連結</button><button class="btn sm" data-act="edit-guest" data-id="'+g.id+'">編輯</button><button class="btn sm ghost danger" data-act="del-guest" data-id="'+g.id+'">刪除</button></div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+function matchView(){
+  ui.sel=ui.sel.filter(id=>guestById(id));
+  const guests=ui.sel.map(guestById);
+  let h='<div class="mgrid"><div class="panel"><h4>這次要帶誰？（可多選）</h4>';
+  if(!S.guests.length)h+='<div class="empty" style="padding:20px">先到「客人」新增人</div>';
+  else h+='<div class="pick">'+S.guests.map(g=>'<label class="'+(ui.sel.includes(g.id)?'on':'')+'"><input type="checkbox" data-sel="'+g.id+'"'+(ui.sel.includes(g.id)?' checked':'')+'><div>'+esc(g.name)+'<small>'+esc([g.gender,g.level,g.area,g.dens,(g.flavors||[]).join(''),(effCool(g)!=null?'涼度：'+COOL[effCool(g)]+(hasV(g.cool)?'':'?'):''),(g.smokeTypes||[]).join('/')].filter(Boolean).join(' · '))+'</small></div></label>').join('')+'</div>';
+  const np=ui.sel.length+(ui.withMe?1:0);
+  const cls=guests.map(effCool).filter(v=>v!=null);
+  const privNote=privOn()?guests.map(g=>{const t=[...privTags('guest',g.id),...privVtags('guest',g.id)],e=privEval('guest',g.id);if(!t.length&&!e.r&&!e.t)return '';return '<div style="color:#5a524b">🔒 '+esc(g.name)+'：'+[t.map(esc).join('、'),e.r?'★'.repeat(e.r):'',e.t?esc(e.t.length>30?e.t.slice(0,30)+'…':e.t):''].filter(Boolean).join('｜')+'</div>'}).join(''):'';
+  let compatHtml='',grp=[];
+  if(guests.length>=2){const pairs=[];for(let i=0;i<guests.length;i++)for(let j=i+1;j<guests.length;j++)pairs.push({a:guests[i],b:guests[j],r:pairCompat(guests[i],guests[j])});
+    grp=groupPipes(guests,ui.perPipe);
+    compatHtml='<div style="margin-top:6px;color:var(--ink)">🤝 共享一壺的相容度</div>'+pairs.map(p=>{const s=p.r.score,good=s==null||s>=55;return '<div style="font-size:12px;line-height:1.5;color:'+(good?'var(--mute)':'#a5655a')+'">'+(good?'✓ ':'△ ')+esc(p.a.name)+' × '+esc(p.b.name)+' '+(s==null?'（資料不足）':s+'%')+(p.r.bad.length?'<br>　'+esc(p.r.bad.join('；')):'')+'</div>'}).join('')+
+      (grp.length>1?'<div style="margin-top:4px;color:var(--ink)">建議分 '+grp.length+' 壺：'+grp.map((g,i)=>'第'+(i+1)+'壺 '+g.map(x=>esc(x.name)).join('、')).join('｜')+'</div>':'<div style="margin-top:4px;color:#62735d">大家可以共用一壺</div>');}
+  MINP=grp.length;
+  const dz=guests.map(g=>g.dens).filter(Boolean);const densNote=(dz.includes('濃煙')&&dz.includes('不能太濃'))?'<div style="color:#a5655a">💨 有人要濃煙、有人不能太濃，建議分開點壺</div>':'';
+  const coolNote=(cls.length>1&&Math.max(...cls)-Math.min(...cls)>=2)?'<div style="color:#a5655a">❄ 大家涼度差很多（'+COOL[Math.min(...cls)]+'～'+COOL[Math.max(...cls)]+'），建議涼的、不涼的分開點壺</div>':'';
+  h+='<div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mute)"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="withMe" style="width:auto;accent-color:var(--amber)"'+(ui.withMe?' checked':'')+'> 我也一起（算進分攤人數）</label><label style="display:flex;gap:8px;align-items:center">大概幾人一壺 <select id="perPipe" style="width:auto;padding:4px 8px">'+[2,3,4,5,6].map(i=>'<option'+(ui.perPipe===i?' selected':'')+'>'+i+'</option>').join('')+'</select></label>'+(ui.sel.length?'<div>共 <b style="color:var(--ink)">'+np+'</b> 人，約 <b style="color:var(--ink)">'+Math.max(Math.ceil(np/ui.perPipe),grp.length)+'</b> 壺'+(grp.length>Math.ceil(np/ui.perPipe)?'<span style="color:#a5655a">（有人喜好不合，建議分壺，原因見下方）</span>':'')+'</div>':'')+(guests.length>=2?compatHtml:coolNote+densNote)+privNote+'</div>';
+  if(ui.sel.length)h+='<div style="margin-top:10px"><button class="btn sm ghost" data-act="clearsel">清除選擇</button></div>';
+  h+='</div><div>';
+  if(!guests.length)h+='<div class="empty">在左邊勾選客人，就會依大家的口味、氣氛、預算和區域幫你排出最適合的煙店。</div>';
+  else if(!S.shops.length)h+='<div class="empty">先新增煙店才能配對</div>';
+  else{
+    const ranked=S.shops.map(s=>({s,...scoreShop(s,guests)})).sort((a,b)=>b.score-a.score);
+    h+='<div style="color:var(--mute);font-size:13px;margin-bottom:10px">為 '+guests.map(g=>'<b style="color:var(--ink)">'+esc(g.name)+'</b>').join('、')+' 推薦</div>';
+    h+=ranked.map((r,i)=>'<div class="result'+(i===0&&r.score>0?' top':'')+'"><div class="score" style="--p:'+r.score+'"><span>'+r.score+'</span></div><div><div style="font-weight:700">'+esc(r.s.name)+' '+kindBadge(r.s)+' <span style="font-weight:400;font-size:13px;color:var(--mute)">'+esc(r.s.area||'')+' '+(r.cost?'· 每人約 $'+r.cost.per+'（'+r.cost.pipes+' 壺 / '+r.cost.n+' 人）':'')+'</span></div><div class="why">'+r.reasons.map(x=>'<span class="'+x[0]+'">'+(x[0]==='ok'?'✓ ':'△ ')+esc(x[1])+'</span>').join('　')+'</div></div><div class="actions"><button class="btn sm pri" data-act="log-visit" data-id="'+r.s.id+'">記錄這次帶客</button></div></div>').join('');
+  }
+  MINP=0;return h+'</div></div>';
+}
+function logView(){
+  const list=[...S.visits].sort((a,b)=>b.date.localeCompare(a.date));
+  let h='<div class="bar"><span style="color:var(--mute);font-size:13px">每次帶客都記下來，之後知道誰跟誰去過哪裡。</span><span class="spacer"></span><button class="btn" data-act="paste-form">📋 貼上回饋</button><button class="btn pri" data-act="add-visit">＋ 新增紀錄</button></div>';
+  h+=summaryBox();
+  if(!list.length)return h+'<div class="empty">還沒有帶客紀錄。可以在「配對」結果按「記錄這次帶客」。</div>';
+  return h+'<div class="log">'+list.map(v=>{const s=shopById(v.shopId);return '<div class="logitem"><time>'+esc(v.date)+'</time><div><b>'+esc(s?s.name:'（已刪除的店）')+'</b><div class="meta">'+v.guestIds.map(id=>esc((guestById(id)||{name:'（已刪除）'}).name)).join('、')+'</div>'+(v.note?'<div class="note" style="margin-top:6px">'+esc(v.note)+'</div>':'')+(fbList(v).length?'<div class="meta" style="margin-top:6px;display:block">'+fbList(v).map(([gid,f])=>'💬 '+esc((guestById(gid)||{name:'朋友'}).name)+' <span class="stars">'+'★'.repeat(f.r)+'</span>'+(f.t?' '+esc(f.t):'')).join('<br>')+'</div>':'')+'</div><div class="actions"><button class="btn sm" data-act="fb-links" data-id="'+v.id+'">💬 回饋</button><button class="btn sm" data-act="edit-visit" data-id="'+v.id+'">編輯</button><button class="btn sm ghost danger" data-act="del-visit" data-id="'+v.id+'">刪除</button></div></div>'}).join('')+'</div>';
+}
+function summaryBox(){if(!S.meta.visitSummary)return '';return '<div class="panel" style="margin-bottom:14px"><h4>✨ 帶客摘要（'+esc(S.meta.visitSummaryQ||'')+'，'+esc((S.meta.visitSummaryAt||'').slice(0,10))+' 整理）</h4><div style="white-space:pre-wrap;font-size:14px;line-height:1.7">'+esc(S.meta.visitSummary)+'</div>'+(S.meta.visitsDirty?'<div style="font-size:12px;color:var(--dim);margin-top:6px">⏳ 之後有新的紀錄，下次批次整理時會更新</div>':'')+'</div>'}
+function qOf(d){const y=+String(d).slice(0,4),m=+String(d).slice(5,7);return y+'-Q'+Math.ceil((m||1)/3)}
+function qLabel(q){const [y,n]=q.split('-Q');return y+' 年第 '+n+' 季（'+((n-1)*3+1)+'–'+(n*3)+' 月）'}
+function statsView(){
+  const now=new Date(),curQ=now.getFullYear()+'-Q'+Math.ceil((now.getMonth()+1)/3),q=ui.statQ||curQ;
+  const qs=[...new Set([curQ,...S.visits.map(v=>qOf(v.date))])].sort().reverse();
+  const vs=S.visits.filter(v=>qOf(v.date)===q);
+  const by=new Map();vs.forEach(v=>{const r=by.get(v.shopId)||{n:0,people:new Set(),last:''};r.n++;(v.guestIds||[]).forEach(g=>r.people.add(g));if(v.date>r.last)r.last=v.date;by.set(v.shopId,r)});
+  const rows=[...by.entries()].map(([id,r])=>Object.assign({s:shopById(id)},r)).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last));
+  const mx=rows.length?rows[0].n:1;const allP=new Set();vs.forEach(v=>(v.guestIds||[]).forEach(g=>allP.add(g)));
+  const notYet=S.shops.filter(s=>!by.has(s.id));
+  let h='<div class="bar"><div class="chips">'+qs.map(x=>'<button class="chip'+(x===q?' on':'')+'" data-statq="'+x+'">'+x.replace('-',' ')+'</button>').join('')+'</div><span class="spacer"></span><button class="btn pri" data-act="add-visit">＋ 新增紀錄</button></div>';
+  h+='<div style="color:var(--mute);font-size:13px;margin:-4px 0 14px">'+qLabel(q)+'　數字來自「帶客紀錄」，自己去的也可以記（不選客人就好）</div>';
+  h+='<div class="stats" style="margin-bottom:16px;flex-wrap:wrap"><div class="stat"><b>'+vs.length+'</b><span>總次數</span></div><div class="stat"><b>'+by.size+'</b><span>去過的店</span></div><div class="stat"><b>'+allP.size+'</b><span>帶過的人</span></div>'+(rows[0]?'<div class="stat"><b style="font-size:16px">'+esc(rows[0].s?rows[0].s.name:'—')+'</b><span>最常去</span></div>':'')+'</div>';
+  if(q===curQ)h+=summaryBox();
+  if(!rows.length)h+='<div class="empty">這一季還沒有紀錄。到「配對」按「記錄這次帶客」，或按上面的「＋ 新增紀錄」。</div>';
+  else h+='<div class="panel" style="display:flex;flex-direction:column;gap:12px">'+rows.map((r,i)=>'<div><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span><b style="font-weight:400;font-size:16px">'+(i+1)+'. '+esc(r.s?r.s.name:'（已刪除的店）')+'</b> '+(r.s?kindBadge(r.s):'')+'</span><span style="font-size:13px;color:var(--mute)"><b style="font-size:18px;color:var(--amber2);font-weight:400">'+r.n+'</b> 次　帶過 '+r.people.size+' 人　最近 '+esc(r.last)+'</span></div><div style="height:10px;background:var(--panel2);border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+Math.max(4,Math.round(r.n/mx*100))+'%;background:var(--amber);border-radius:99px"></div></div></div>').join('')+'</div>';
+  if(notYet.length)h+='<div style="margin-top:16px;font-size:13px;color:var(--mute)">這季還沒去：'+notYet.map(s=>esc(s.name)).join('、')+'</div>';
+  return h;
+}
+function ioView(){
+  return '<div class="panel io"><h4>備份 / 匯入</h4><p style="color:var(--mute);font-size:13px;margin-top:0">複製下面的資料存起來當備份；要還原時貼回來按「匯入」。</p><textarea id="iobox">'+esc(JSON.stringify(S,null,1))+'</textarea><div class="foot" style="justify-content:flex-start"><button class="btn" data-act="copy">複製</button><button class="btn" data-act="import">匯入（取代目前資料）</button><span class="spacer"></span><button class="btn ghost danger" data-act="clear-sample">刪除所有範例資料</button></div></div>';
+}
+
+function chipPicker(name,all,sel,cls){return '<div class="chips" data-picker="'+name+'">'+all.map(t=>'<button type="button" class="chip '+(cls||'')+(sel.includes(t)?' on':'')+'" data-val="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'}
+function opts(list,v,withBlank){return (withBlank?'<option value="">—</option>':'')+list.map((t,i)=>'<option'+(String(v)===String(t)?' selected':'')+'>'+esc(t)+'</option>').join('')}
+function priceOpts(v){return '<option value="0">—</option>'+[1,2,3,4].map(i=>'<option value="'+i+'"'+(+v===i?' selected':'')+'>'+PRICE[i]+'</option>').join('')}
+
+function contactRow(c){return '<div class="crow"><input data-c="name" placeholder="名字" value="'+esc(c.name)+'"><input data-c="role" placeholder="身分（老闆/店長/員工）" value="'+esc(c.role)+'"><input data-c="info" placeholder="IG 帳號" value="'+esc(c.info)+'"><button type="button" class="btn sm ghost danger" data-act="del-contact" title="移除">✕</button></div>'}
+function modalView(){
+  const m=ui.modal;if(!m)return '';
+  if(m.kind==='shop'){const s=m.data,hp=parseHours(s.hours);
+    return '<div class="mask" data-act="close-bg"><form class="modal" id="mform"><h2>'+(m.isNew?'新增煙店':'編輯煙店')+'</h2><div class="f">'+
+    '<label class="full"><span>店名 *</span><input name="name" required value="'+esc(s.name)+'"></label>'+
+    '<label><span>類型</span><select name="kind">'+opts(['店面','工作室'],s.kind||'店面')+'</select></label>'+
+    '<label><span>預約方式（工作室填）</span><input name="booking" placeholder="例：前一天 LINE 預約" value="'+esc(s.booking||'')+'"></label>'+
+    '<label><span>區域</span><select name="area" data-area-sel="1"><option value="">—</option>'+areaOpts().map(a=>'<option'+(a===s.area?' selected':'')+'>'+esc(a)+'</option>').join('')+'<option value="__other">＋ 自己輸入…</option></select><input name="areaOther" placeholder="輸入區域" style="display:none;margin-top:6px"></label>'+
+    '<label class="full"><span>地址</span><input name="address" placeholder="例：台北市信義區永吉路59號1樓" value="'+esc(s.address||'')+'"></label>'+
+    '<label><span>一壺價格（元）</span><input type="number" min="0" step="10" name="pipe" value="'+esc(s.pipe||'')+'"></label>'+
+    '<label><span>每人低消（元，沒有就空白）</span><input type="number" min="0" step="10" name="minCharge" value="'+esc(s.minCharge||'')+'"></label>'+
+    '<div class="full" style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute)"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" name="offset" style="width:auto;accent-color:var(--amber)"'+(s.offset?' checked':'')+'> 壺費可抵低消</label><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" name="svc" style="width:auto;accent-color:var(--amber)"'+(s.svc?' checked':'')+'> 另收 10% 服務費</label></div>'+
+    '<label><span>營業時間（關門比開門早就是到隔天）</span><div style="display:flex;gap:6px;align-items:center"><select name="hOpen">'+timeOpts(hp[0])+'</select><span style="color:var(--mute)">到</span><select name="hClose">'+timeOpts(hp[1],1)+'</select></div></label>'+
+    '<label><span>跟店家關係</span><select name="rel">'+opts(SHOP_REL,s.rel)+'</select></label>'+
+    '<label><span>你的評分</span><select name="rating">'+[0,1,2,3,4,5].map(i=>'<option value="'+i+'"'+(+s.rating===i?' selected':'')+'>'+(i?'★'.repeat(i):'—')+'</option>').join('')+'</select></label>'+
+    '<div class="full"><label><span>聯絡人（可以新增好幾位）</span></label><div id="clist">'+((s.contacts&&s.contacts.length)?s.contacts:[{name:'',role:'',info:''}]).map(contactRow).join('')+'</div><button type="button" class="btn sm" data-act="add-contact" style="margin-top:2px">＋ 新增聯絡人</button></div>'+
+    '<label><span>涼度：最低可以做到</span><select name="coolMin">'+coolOpts(s.coolMin)+'</select></label>'+
+    '<label><span>涼度：最高可以做到</span><select name="coolMax">'+coolOpts(s.coolMax)+'</select></label>'+
+    '<div class="full"><label><span>氣氛 / 特色</span></label>'+chipPicker('vibes',[...VIBES,...FEATS,...SDENS],[...(s.vibes||[]),...(s.flavors||[]).map(FEAT),...(s.sdens||[])],'v')+'</div>'+
+    '<label class="full"><span>備註（推薦菜單、訂位方式、注意事項）</span><textarea name="notes">'+esc(s.notes)+'</textarea></label>'+
+    '</div><div class="foot"><button type="button" class="btn ghost" data-act="close">取消</button><button class="btn pri">儲存</button></div></form></div>';}
+  if(m.kind==='guest'){const g=m.data;
+    return '<div class="mask" data-act="close-bg"><form class="modal" id="mform"><h2>'+(m.isNew?'新增客人':'編輯客人')+'</h2><div class="f">'+
+    '<label><span>名字 / 暱稱 *</span><input name="name" required value="'+esc(g.name)+'"></label>'+
+    '<label><span>IG</span><input name="contact" placeholder="IG 帳號" value="'+esc(g.contact)+'"></label>'+
+    '<label><span>性別</span><select name="gender">'+opts(GENDER,g.gender,true)+'</select></label>'+
+    '<label><span>關係</span><select name="rel">'+opts(GUEST_REL,g.rel)+'</select></label>'+
+    '<label><span>抽水煙經驗</span><select name="level">'+opts(LEVELS,g.level,true)+'</select></label>'+
+    '<label><span>平常有抽菸嗎</span><select name="smoke">'+opts(SMOKE,g.smoke,true)+'</select></label>'+
+    '<div class="full"><label><span>抽哪種菸（可複選）</span></label>'+chipPicker('smokeTypes',SMOKE_T,g.smokeTypes||[],'v')+'</div>'+
+    '<label><span>每人預算上限（元）</span><input type="number" min="0" step="50" name="budget" value="'+esc(g.budget||'')+'"></label>'+
+    '<div class="full"><label><span>常出沒區域（可複選，沒有的在下面自己輸入）</span></label>'+chipPicker('areas',areaOpts(),areaTok(g.area))+'<button type="button" class="btn sm" data-act="all-tpe" style="margin-top:8px">✔ 全選台北 12 區</button><input name="areaOther" placeholder="其他區域（自己輸入，多個用頓號隔開）" style="margin-top:8px"></div>'+
+    '<label><span>上次見面</span><input type="date" name="lastMet" value="'+esc(g.lastMet)+'"></label>'+
+    '<label class="full"><span>喜歡的涼度（沒填的話，抽電子煙會先當中涼以上）</span><select name="cool">'+coolOpts(g.cool)+'</select></label>'+
+    '<div class="full"><label><span>偏好的風味</span></label>'+chipPicker('likeF',FLAVORS.map(LIKE),(g.flavors||[]).map(LIKE))+'</div>'+
+    '<div class="full"><label><span>不偏好的風味</span></label>'+chipPicker('disF',FLAVORS.map(DISL),(g.dislikes||[]).map(DISL))+'</div>'+
+    '<label class="full"><span>煙量偏好</span><select name="dens">'+opts(DENS,g.dens,true)+'</select></label>'+
+    '<div class="full"><label><span>喜歡的氣氛</span></label>'+chipPicker('vibes',VIBES,g.vibes,'v')+'</div>'+
+    '<label class="full"><span>備註（工作、個性、禁忌、可以介紹誰）</span><textarea name="notes">'+esc(g.notes)+'</textarea></label>'+
+    '</div><div class="foot"><button type="button" class="btn ghost" data-act="close">取消</button><button class="btn pri">儲存</button></div></form></div>';}
+  if(m.kind==='visit'){const v=m.data;
+    return '<div class="mask" data-act="close-bg"><form class="modal" id="mform"><h2>'+(m.isNew?'記錄帶客':'編輯帶客紀錄')+'</h2><div class="f">'+
+    '<label><span>日期</span><input type="date" name="date" required value="'+esc(v.date)+'"></label>'+
+    '<label><span>煙店</span><select name="shopId" required>'+S.shops.map(s=>'<option value="'+s.id+'"'+(s.id===v.shopId?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>'+
+    '<div class="full"><label><span>一起去的人（自己去可以不選）</span></label><div class="chips" data-picker="guestIds">'+S.guests.map(g=>'<button type="button" class="chip'+(v.guestIds.includes(g.id)?' on':'')+'" data-val="'+g.id+'">'+esc(g.name)+'</button>').join('')+'</div></div>'+
+    '<label class="full"><span>心得（點了什麼、誰聊得來、下次可以約誰）</span><textarea name="note">'+esc(v.note)+'</textarea></label>'+
+    '</div><div class="foot"><button type="button" class="btn ghost" data-act="close">取消</button><button class="btn pri">儲存</button></div></form></div>';}
+  if(m.kind==='priv'){const it=m.data,sel=m.sel||[],ev=m.ev||{r:0,t:''};
+    return '<div class="mask" data-act="close-bg"><form class="modal" id="mform"><h2>🔒 '+esc(it.name)+' ・隱藏資訊</h2><p style="color:var(--mute);font-size:13px;margin-top:-6px">只存在你自己的帳號裡，看板就算分享給別人，他們也看不到、改不了。</p><div class="chips" data-picker="ptags">'+(P.tagLib.length?P.tagLib.map(t=>'<button type="button" class="chip pv'+(sel.includes(t)?' on':'')+'" data-val="'+esc(t)+'">'+esc(t)+'</button>').join(''):'<span style="font-size:13px;color:var(--dim)">標籤庫是空的，先在下面新增</span>')+'</div><div style="display:flex;gap:6px;margin-top:12px"><input id="newtag" maxlength="30" placeholder="新增標籤"><button type="button" class="btn" data-act="priv-add" style="white-space:nowrap">新增</button></div>'+(P.tagLib.length?'<details style="margin-top:12px;font-size:13px;color:var(--mute)"><summary style="cursor:pointer">管理標籤庫（刪除會從所有人身上拿掉）</summary><div class="chips" style="margin-top:8px">'+P.tagLib.map(t=>'<button type="button" class="chip" data-act="priv-del" data-tag="'+esc(t)+'">✕ '+esc(t)+'</button>').join('')+'</div></details>':'')+'<div style="margin-top:18px;border-top:1px dashed var(--line);padding-top:14px"><div style="font-size:13px;color:var(--mute);margin-bottom:6px">💬 圈內評價</div><select name="evr" style="margin-bottom:8px">'+[0,1,2,3,4,5].map(i=>'<option value="'+i+'"'+(+ev.r===i?' selected':'')+'>'+(i?'★'.repeat(i)+'☆'.repeat(5-i):'— 不評分')+'</option>').join('')+'</select><textarea name="evt" maxlength="1000" placeholder="圈內的人怎麼說…（只有你看得到）">'+esc(ev.t)+'</textarea></div>'+'<div class="foot"><button type="button" class="btn ghost" data-act="close">取消</button><button class="btn pri">儲存</button></div></form></div>';}
+  if(m.kind==='links'){const L=m.data||[];
+    return '<div class="mask" data-act="close-bg"><div class="modal"><h2>📨 專屬連結</h2><p style="color:var(--mute);font-size:13px;margin-top:-6px">點開就會帶入那位客人的喜好，並解鎖完整店名。客人更新喜好後，重新複製一次就是新的。</p><div style="max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px">'+L.map(g=>'<div><div style="font-size:13px;color:var(--mute)">'+esc(g.name)+'</div><input readonly value="'+esc(recoLink(g))+'" onclick="this.select()" style="margin-top:4px"></div>').join('')+'</div><div class="foot"><button class="btn ghost" data-act="close">關閉</button><button class="btn pri" data-act="copy-links">複製全部</button></div></div></div>';}
+  if(m.kind==='fb'){const v=m.data,s=shopById(v.shopId),gs=(v.guestIds||[]).map(guestById).filter(Boolean);
+    return '<div class="mask" data-act="close-bg"><div class="modal"><h2>💬 回饋連結</h2><p style="color:var(--mute);font-size:13px;margin-top:-6px">'+esc(v.date)+' @ '+esc(s?s.name:'—')+'。每位朋友一個連結，只要點星星、寫一句。傳回來後在「帶客紀錄」按「📋 貼上回饋」，幾個人的一起貼也可以。</p>'+(gs.length?gs.map(g=>'<div style="margin-bottom:10px"><div style="font-size:13px;color:var(--mute)">'+esc(g.name)+(v.feedback&&v.feedback[g.id]?' · ✓ 已回饋':'')+'</div><input readonly value="'+esc(fbLink(v,g))+'" onclick="this.select()" style="margin-top:4px"></div>').join('')+'<div class="foot"><button class="btn ghost" data-act="close">關閉</button><button class="btn pri" data-act="copy-fb-all">複製全部</button></div>':'<p style="font-size:14px">這筆紀錄沒有選客人，先按「編輯」把一起去的朋友加進去。</p><div class="foot"><button class="btn ghost" data-act="close">關閉</button></div>')+'</div></div>';}
+  if(m.kind==='link'){const s=m.data;
+    return '<div class="mask" data-act="close-bg"><div class="modal"><h2>'+esc(s.name)+' 專屬表單</h2><p style="color:var(--mute);font-size:13px;margin-top:-6px">把這個連結傳給店家。店家打開只會看到：營業時間、價格、涼度範圍、氣氛特色、備註。填完傳回來的訊息，在「煙店」頁按「📋 貼上店家回覆」，就會直接更新這間店。</p><input id="linkbox" readonly value="'+esc(shopLink(s))+'" onclick="this.select()"><div class="foot"><button class="btn ghost" data-act="close">關閉</button><button class="btn pri" data-act="copy-link">複製連結</button></div></div></div>';}
+  if(m.kind==='paste'){
+    return '<div class="mask" data-act="close-bg"><form class="modal" id="mform"><h2>貼上表單回覆</h2><p style="color:var(--mute);font-size:13px;margin-top:-6px">把朋友或店家用 LINE／IG 傳回來的整段訊息貼在下面，客人和店家都可以，一次貼好幾份也行。同名的會直接更新資料。</p><textarea name="paste" style="min-height:200px" placeholder="🌫️ 水煙小調查回覆\n名字：…\n…\n#SHISHA:…"></textarea><div class="foot"><button type="button" class="btn ghost" data-act="close">取消</button><button class="btn pri">加入看板</button></div></form></div>';}
+  if(m.kind==='confirm'){
+    return '<div class="mask" data-act="close-bg"><div class="modal" style="max-width:420px"><h2>確定嗎？</h2><p style="color:var(--mute)">'+esc(m.text)+'</p><div class="foot"><button class="btn ghost" data-act="close">取消</button><button class="btn pri" data-act="confirm-yes">確定</button></div></div></div>';}
+  return '';
+}
+
+function render(){
+  const active=document.activeElement;const focusId=active&&active.id;const caret=active&&active.selectionStart;
+  const tabs=[['shops','煙店'],['guests','客人'],['match','配對'],['log','帶客紀錄'],['stats','統計'],['io','備份']];
+  const body={shops:shopsView,guests:guestsView,match:matchView,log:logView,stats:statsView,io:ioView}[ui.tab]||shopsView;
+  // preserve modal form inputs while rerendering background
+  const modalOpen=!!$('#mform');
+  const html='<div class="wrap"><header><h1><span class="smoke">煙圈</span>看板<small>SHISHA CIRCLE · 煙店 × 喜好配對</small></h1>'+
+  '<div class="stats"><button class="btn sm" data-act="rate-batch-force" style="align-self:center" title="整理店家評分、帶客摘要和紀錄標籤">✨ 批次整理</button>'+privBtn()+'<div class="stat"><b>'+S.shops.length+'</b><span>煙店</span></div><div class="stat"><b>'+S.guests.length+'</b><span>客人</span></div><div class="stat"><b>'+S.visits.length+'</b><span>帶客次數</span></div></div></header>'+
+  '<nav>'+tabs.map(t=>'<button class="'+(ui.tab===t[0]?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</nav>'+body()+'</div>';
+  if(modalOpen&&ui.modal){ // only refresh background + toast
+    const root=$('#root');root.querySelector('.wrap').outerHTML=html;
+  }else{
+    $('#root').innerHTML=html+'<div id="mroot">'+modalView()+'</div>';
+  }
+  let t=document.getElementById('toastel');if(t)t.remove();
+  if(ui.toast){t=document.createElement('div');t.id='toastel';t.className='toast'+(ui.toast.kind?' '+ui.toast.kind:'');t.textContent=ui.toast.msg;document.body.appendChild(t)}
+  if(focusId==='q'){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(caret,caret)}catch(e){}}}
+}
+function openModal(m){ui.modal=m;$('#mroot')?($('#mroot').innerHTML=modalView()):render();const f=$('#mform input');if(f)f.focus()}
+function closeModal(){ui.modal=null;const r=$('#mroot');if(r)r.innerHTML=''}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){ui.q=e.target.value;render()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.areaSel){const o=e.target.parentElement.querySelector('[name=areaOther]');const on=e.target.value==='__other';o.style.display=on?'':'none';if(on)o.focus();return}
+  if(e.target.id==='rateEvery'){S.meta=Object.assign({},S.meta,{rateEvery:e.target.value});save();return}
+  if(e.target.id==='withMe'){ui.withMe=e.target.checked;try{sessionStorage.setItem('shisha_wm',ui.withMe?'1':'0')}catch(_){}render();return}
+  if(e.target.id==='perPipe'){ui.perPipe=+e.target.value;try{sessionStorage.setItem('shisha_pp',ui.perPipe)}catch(_){}render();return}
+  const sid=e.target.dataset&&e.target.dataset.sel;
+  if(sid){ui.sel=e.target.checked?[...ui.sel,sid]:ui.sel.filter(x=>x!==sid);try{sessionStorage.setItem('shisha_sel',JSON.stringify(ui.sel))}catch(_){}render()}
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-tab],[data-ftag],[data-kindf],[data-statq],[data-act],[data-picker] [data-val]');if(!el)return;
+  if(el.dataset.statq){ui.statQ=el.dataset.statq;render();return}
+  if(el.dataset.kindf){ui.kindF=el.dataset.kindf;render();return}
+  if(el.matches('[data-picker] [data-val]')){el.classList.toggle('on');return}
+  if(el.dataset.tab){ui.tab=el.dataset.tab;try{sessionStorage.setItem('shisha_tab',ui.tab)}catch(_){}render();return}
+  if(el.dataset.ftag){const t=el.dataset.ftag;ui.ftag=ui.ftag.includes(t)?ui.ftag.filter(x=>x!==t):[...ui.ftag,t];render();return}
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==='close-bg'){if(e.target===el)closeModal();return}
+  e.preventDefault();
+  switch(a){
+    case 'close':closeModal();break;
+    case 'priv-toggle':ui.showPriv=!ui.showPriv;try{sessionStorage.setItem('shisha_priv',ui.showPriv?'1':'0')}catch(_){}render();break;
+    case 'priv-edit':{const kind=el.dataset.kind;const it=kind==='guest'?guestById(id):shopById(id);if(it)openModal({kind:'priv',pk:kind,data:it,sel:[...privTags(kind,id)],del:[],ev:Object.assign({},privEval(kind,id))});break}
+    case 'priv-add':{const inp=$('#newtag');const t=(inp&&inp.value||'').trim().slice(0,30);if(!t)break;const m=ui.modal;m.sel=[...document.querySelectorAll('[data-picker=ptags] .chip.on')].map(c=>c.dataset.val);if(!P.tagLib.includes(t))P.tagLib=[...P.tagLib,t];if(!m.sel.includes(t))m.sel.push(t);m.del=(m.del||[]).filter(x=>x!==t);m.ev={r:+(($('[name=evr]')||{}).value)||0,t:(($('[name=evt]')||{}).value)||''};$('#mroot').innerHTML=modalView();const ni=$('#newtag');if(ni)ni.focus();break}
+    case 'priv-del':{const t=el.dataset.tag;const m=ui.modal;m.sel=[...document.querySelectorAll('[data-picker=ptags] .chip.on')].map(c=>c.dataset.val).filter(x=>x!==t);P.tagLib=P.tagLib.filter(x=>x!==t);(m.del=m.del||[]).push(t);m.ev={r:+(($('[name=evr]')||{}).value)||0,t:(($('[name=evt]')||{}).value)||''};$('#mroot').innerHTML=modalView();break}
+    case 'reco-link':{const g=guestById(id);if(!g)break;const url=recoLink(g);navigator.clipboard.writeText(url).then(()=>toast('已複製 '+g.name+' 的專屬連結'),()=>openModal({kind:'links',data:[g]}));break}
+    case 'all-links':openModal({kind:'links',data:S.guests.slice()});break;
+    case 'copy-links':{const L=(ui.modal&&ui.modal.data)||[];navigator.clipboard.writeText(L.map(g=>g.name+'：'+recoLink(g)).join('\n')).then(()=>toast('已複製全部連結'),()=>toast('請一個一個點選複製','warn'));break}
+    case 'fb-links':{const v=S.visits.find(x=>x.id===id);if(v)openModal({kind:'fb',data:v});break}
+    case 'copy-fb-all':{const v=ui.modal&&ui.modal.data;if(!v)break;const txt=(v.guestIds||[]).map(guestById).filter(Boolean).map(g=>g.name+'：'+fbLink(v,g)).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('已複製全部連結'),()=>toast('請一個一個點選複製','warn'));break}
+    case 'edit-visit':{const v=S.visits.find(x=>x.id===id);if(v){if(!S.shops.length){toast('先新增煙店','warn');break}openModal({kind:'visit',data:JSON.parse(JSON.stringify(Object.assign({guestIds:[],note:''},v)))})}break}
+    case 'rate-batch-force':{if(!sampler){toast('這個檢視無法使用 AI 整理','warn');break}if(!art){toast('唯讀檢視無法儲存整理結果','warn');break}
+      if(!dirtyShops().length&&!S.meta.visitsDirty){if(!S.visits.some(v=>(v.note||'').trim())&&!S.visits.length){toast('沒有需要整理的內容');break}S.meta=Object.assign({},S.meta,{visitsDirty:true})}
+      (async()=>{const n=await rateBatch();if(n>0)save()})();break}
+    case 'rate-batch':if(!sampler){toast('這個檢視無法使用 AI 評分','warn');break}(async()=>{const n=await rateBatch();if(n>0)save()})();break;
+    case 'rate-now':if(!sampler){toast('這個檢視無法使用 AI 評分','warn');break}(async()=>{await autoRate(id);save()})();break;
+    case 'shop-link':openModal({kind:'link',data:shopById(id)});break;
+    case 'copy-link':{const t=$('#linkbox');navigator.clipboard.writeText(t.value).then(()=>toast('已複製連結'),()=>{t.select();toast('請手動複製（已全選）')});break}
+    case 'all-tpe':{const p=document.querySelector('[data-picker=areas]');const chips=[...p.querySelectorAll('.chip')].filter(c=>TPE.includes(c.dataset.val));const all=chips.every(c=>c.classList.contains('on'));chips.forEach(c=>c.classList.toggle('on',!all));break}
+    case 'paste-form':openModal({kind:'paste',data:{}});break;
+    case 'add-contact':{const l=$('#clist');l.insertAdjacentHTML('beforeend',contactRow({name:'',role:'',info:''}));const ins=l.querySelectorAll('.crow input[data-c=name]');ins[ins.length-1].focus();break}
+    case 'del-contact':el.closest('.crow').remove();break;
+    case 'clearf':ui.ftag=[];render();break;
+    case 'clearsel':ui.sel=[];render();break;
+    case 'add-shop':openModal({kind:'shop',isNew:true,data:{id:uid('s'),name:'',area:'',address:'',kind:'店面',booking:'',pipe:0,minCharge:0,offset:false,svc:false,flavors:[],vibes:[],hours:'',contacts:[],rel:'新認識',rating:0,notes:''}});break;
+    case 'edit-shop':openModal({kind:'shop',data:JSON.parse(JSON.stringify(shopById(id)))});break;
+    case 'add-guest':openModal({kind:'guest',isNew:true,data:{id:uid('g'),name:'',contact:'',source:'',level:'',flavors:[],vibes:[],budget:0,area:'',rel:'認識',notes:'',lastMet:''}});break;
+    case 'edit-guest':openModal({kind:'guest',data:JSON.parse(JSON.stringify(guestById(id)))});break;
+    case 'match-guest':ui.sel=[id];ui.tab='match';try{sessionStorage.setItem('shisha_tab','match');sessionStorage.setItem('shisha_sel',JSON.stringify(ui.sel))}catch(_){}render();break;
+    case 'log-visit':openModal({kind:'visit',isNew:true,data:{id:uid('v'),date:new Date().toISOString().slice(0,10),shopId:id,guestIds:[...ui.sel],note:''}});break;
+    case 'add-visit':if(!S.shops.length){toast('先新增煙店','warn');break}openModal({kind:'visit',isNew:true,data:{id:uid('v'),date:new Date().toISOString().slice(0,10),shopId:S.shops[0].id,guestIds:[],note:''}});break;
+    case 'del-shop':openModal({kind:'confirm',text:'刪除「'+shopById(id).name+'」？',fn:()=>{S.shops=S.shops.filter(s=>s.id!==id)}});break;
+    case 'del-guest':openModal({kind:'confirm',text:'刪除「'+guestById(id).name+'」？',fn:()=>{S.guests=S.guests.filter(g=>g.id!==id);ui.sel=ui.sel.filter(x=>x!==id)}});break;
+    case 'del-visit':openModal({kind:'confirm',text:'刪除這筆帶客紀錄？',fn:()=>{S.visits=S.visits.filter(v=>v.id!==id);S.meta=Object.assign({lastRate:new Date().toISOString()},S.meta,{visitsDirty:true})}});break;
+    case 'clear-sample':openModal({kind:'confirm',text:'刪除所有標示「範例」的煙店和客人？',fn:()=>{const gone=S.guests.filter(g=>g.sample).map(g=>g.id);S.shops=S.shops.filter(s=>!s.sample);S.guests=S.guests.filter(g=>!g.sample);S.visits.forEach(v=>v.guestIds=v.guestIds.filter(x=>!gone.includes(x)));ui.sel=ui.sel.filter(x=>!gone.includes(x))}});break;
+    case 'confirm-yes':{const fn=ui.modal.fn;closeModal();fn();save();break}
+    case 'copy':{const t=$('#iobox');navigator.clipboard.writeText(t.value).then(()=>toast('已複製'),()=>{t.select();toast('請手動複製（已全選）')});break}
+    case 'import':{try{const d=JSON.parse($('#iobox').value);if(!Array.isArray(d.shops)||!Array.isArray(d.guests))throw 0;
+      openModal({kind:'confirm',text:'用貼上的資料取代目前全部資料？',fn:()=>{S={shops:d.shops,guests:d.guests,visits:d.visits||[]}}})}catch(_){toast('資料格式不對','warn')}break}
+  }
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='mform')return;e.preventDefault();
+  const m=ui.modal,f=e.target,fd=new FormData(f),d=m.data;let rateIds=[];
+  if(m.kind==='priv'){const sel=[...f.querySelectorAll('[data-picker=ptags] .chip.on')].map(c=>c.dataset.val);
+    (m.del||[]).forEach(t=>{['guest','shop'].forEach(k=>{const o=Object.assign({},P[k]);Object.keys(o).forEach(i=>{o[i]=(o[i]||[]).filter(x=>x!==t)});P[k]=o})});
+    P[m.pk]=Object.assign({},P[m.pk],{[m.data.id]:sel});
+    const ev={r:Math.max(0,Math.min(5,+fd.get('evr')||0)),t:String(fd.get('evt')||'').trim().slice(0,1000)};P.eval=Object.assign({guest:{},shop:{}},P.eval);P.eval[m.pk]=Object.assign({},P.eval[m.pk],{[m.data.id]:ev});closeModal();render();savePriv();return}
+  if(m.kind==='paste'){
+    const str=(v,n)=>String(v??'').trim().slice(0,n||120);
+    const list=[];const re=/#SHISHA:([A-Za-z0-9_\-+\/=]+)/g;let x;const txt=String(fd.get('paste')||'');
+    while((x=re.exec(txt))){try{let b=x[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b);list.push(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))))}catch(_){}}
+    const shops=[];const re2=/#SHISHA-SHOP:([A-Za-z0-9_\-+\/=]+)/g;
+    while((x=re2.exec(txt))){try{let b=x[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b);shops.push(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))))}catch(_){}}
+    const fbs=[];const re3=/#SHISHA-FB:([A-Za-z0-9_\-+\/=]+)/g;
+    while((x=re3.exec(txt))){try{let b=x[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b);fbs.push(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))))}catch(_){}}
+    if(!list.length&&!shops.length&&!fbs.length){toast('找不到表單資料，請貼上包含 #SHISHA 的整段訊息','warn');return}
+    let fadd=0,fmiss=0;fbs.forEach(r=>{const v=S.visits.find(y=>sanId(y.id)===sanId(r.v)),g=S.guests.find(y=>sanId(y.id)===sanId(r.g)),rr=Math.max(1,Math.min(5,Math.round(+r.r||0)));
+      if(!v||!g||!(+r.r)){fmiss++;return}v.feedback=Object.assign({},v.feedback,{[g.id]:{r:rr,t:String(r.t||'').trim().slice(0,500),at:new Date().toISOString().slice(0,10)}});fadd++});
+    if(fadd)S.meta=Object.assign({lastRate:new Date().toISOString()},S.meta,{visitsDirty:true});
+    let sadd=0,supd=0;const T=/^\d\d:\d\d$/,C=v=>(Number.isInteger(v)&&v>=0&&v<=5)?v:'';
+    shops.forEach(r=>{const s={name:str(r.n),kind:r.k==='工作室'?'工作室':'店面',booking:str(r.bk),area:str(r.a),address:str(r.ad,200),hours:(T.test(r.ho)&&T.test(r.hc))?r.ho+'–'+r.hc:'',pipe:Math.max(0,Math.round(+r.p||0)),minCharge:Math.max(0,Math.round(+r.mc||0)),offset:!!r.of,svc:!!r.sv,coolMin:C(r.cmin),coolMax:C(r.cmax),vibes:(Array.isArray(r.v)?r.v:[]).filter(t=>VIBES.includes(t)),flavors:(Array.isArray(r.f)?r.f:[]).filter(t=>FLAVORS.includes(t)),sdens:(Array.isArray(r.sd)?r.sd:[]).filter(t=>SDENS.includes(t)),contacts:(Array.isArray(r.ct)?r.ct:[]).slice(0,10).map(c=>({name:str(c&&c.n),role:str(c&&c.r),info:str(c&&c.i)})).filter(c=>c.name||c.role||c.info),notes:[r.pk?'🎁 帶客優惠：'+str(r.pk,200):'',str(r.nt,600)].filter(Boolean).join('\n')};
+      const rid=String(r.id||'');const ex0=rid&&S.shops.find(y=>String(y.id).toLowerCase().replace(/[^a-z0-9]/g,'')===rid.toLowerCase());
+      if(r.fo){['kind','booking','area','contacts'].forEach(k=>delete s[k]);if(!s.address)delete s.address;if(ex0)delete s.name}
+      if(!s.name&&!ex0)return;const ex=ex0||S.shops.find(y=>y.name===s.name);
+      if(ex){const pn=ex.notes||'';Object.keys(s).forEach(k=>{const v=s[k];if(Array.isArray(v)?v.length:(typeof v==='boolean'||(hasV(v)&&v!==0)))ex[k]=v});supd++;if(s.notes&&s.notes!==pn){ex.rateDirty=true;if(!S.meta.lastRate)S.meta.lastRate=new Date().toISOString()}}
+      else{const ns=Object.assign({id:uid('s'),flavors:[],rel:'新認識',rating:0},s);S.shops.unshift(ns);sadd++;if(s.notes){ns.rateDirty=true;if(!S.meta.lastRate)S.meta.lastRate=new Date().toISOString()}}});
+    let add=0,upd=0;
+    list.forEach(r=>{const g={name:str(r.n),contact:str(r.c),source:str(r.src),level:LEVELS.includes(r.lv)?r.lv:'',smoke:SMOKE.includes(r.sm)?r.sm:'',smokeTypes:(Array.isArray(r.st)?r.st:[]).filter(t=>SMOKE_T.includes(t)),cool:(Number.isInteger(r.cl)&&r.cl>=0&&r.cl<=5)?r.cl:'',budget:Math.max(0,Math.round(+r.b||0)),area:str(r.a),vibes:(Array.isArray(r.v)?r.v:[]).filter(t=>VIBES.includes(t)),flavors:(Array.isArray(r.f)?r.f:[]).filter(t=>FLAVORS.includes(t)),dislikes:(Array.isArray(r.fx)?r.fx:[]).filter(t=>FLAVORS.includes(t)),dens:DENS.includes(r.dn)?r.dn:'',gender:GENDER.includes(r.gd)?r.gd:'',notes:str(r.nt,600)};
+      if(!g.name)return;const ex=S.guests.find(y=>y.name===g.name);
+      if(ex){Object.keys(g).forEach(k=>{const v=g[k];if(Array.isArray(v)?v.length:hasV(v)&&v!==0)ex[k]=v});upd++}
+      else{S.guests.unshift(Object.assign({id:uid('g'),flavors:[],rel:'認識',lastMet:''},g));add++}});
+    closeModal();ui.tab=list.length?'guests':(shops.length?'shops':'log');if(rateIds.length&&sampler){render();(async()=>{for(const id of rateIds)await autoRate(id);save()})()}else save();
+    const msg=[];if(add||upd)msg.push('客人：新增 '+add+(upd?'、更新 '+upd:''));if(sadd||supd)msg.push('煙店：新增 '+sadd+(supd?'、更新 '+supd:''));if(fadd)msg.push('回饋 '+fadd+' 則');if(fmiss)msg.push(fmiss+' 則找不到對應的紀錄');
+    setTimeout(()=>toast(msg.join('｜')||'沒有可加入的資料'),50);return}
+  for(const [k,v] of fd.entries())d[k]=v.trim?v.trim():v;
+  f.querySelectorAll('[data-picker]').forEach(p=>{d[p.dataset.picker]=[...p.querySelectorAll('.chip.on')].map(c=>c.dataset.val)});
+  if(m.kind==='shop'){d.sdens=SDENS.filter(x=>(d.vibes||[]).includes(x));d.flavors=FLAVORS.filter(x=>(d.vibes||[]).includes(FEAT(x)));d.vibes=(d.vibes||[]).filter(v=>VIBES.includes(v));
+    d.hours=(d.hOpen&&d.hClose)?d.hOpen+'–'+d.hClose:'';delete d.hOpen;delete d.hClose;
+    d.offset=fd.has('offset');d.svc=fd.has('svc');
+    d.contacts=[...f.querySelectorAll('.crow')].map(r=>({name:r.querySelector('[data-c=name]').value.trim(),role:r.querySelector('[data-c=role]').value.trim(),info:r.querySelector('[data-c=info]').value.trim()})).filter(c=>c.name||c.role||c.info);delete d.contact}
+  ['pipe','minCharge','budget','rating'].forEach(k=>{if(k in d)d[k]=+d[k]||0});
+  if(m.kind==='shop'){if(d.area==='__other')d.area=String(d.areaOther||'').trim();delete d.areaOther}
+  if(m.kind==='guest'){d.area=[...(d.areas||[]),...areaTok(d.areaOther)].filter((v,i,a)=>a.indexOf(v)===i).join('、');delete d.areas;delete d.areaOther}
+  if(m.kind==='guest'){d.dislikes=FLAVORS.filter(x=>(d.disF||[]).includes(DISL(x)));d.flavors=FLAVORS.filter(x=>(d.likeF||[]).includes(LIKE(x))&&!d.dislikes.includes(x));delete d.likeF;delete d.disF}
+  if(m.kind==='guest'&&d.smoke==='不抽')d.smokeTypes=[];
+  ['cool','coolMin','coolMax'].forEach(k=>{if(k in d)d[k]=d[k]===''?'':+d[k]});
+  if(m.kind==='shop'){if(hasV(d.coolMin)&&!hasV(d.coolMax))d.coolMax=5;if(hasV(d.coolMax)&&!hasV(d.coolMin))d.coolMin=0;if(hasV(d.coolMin)&&d.coolMin>d.coolMax){const t=d.coolMin;d.coolMin=d.coolMax;d.coolMax=t}}
+  if(m.kind==='shop'){const o0=S.shops.find(s=>s.id===d.id);const nc=(d.notes||'')!==((o0&&o0.notes)||'');const manual=o0?(+d.rating!==+(o0.rating||0)):!!d.rating;if(manual)d.ratingAuto=false;if(nc&&(d.notes||'').trim()&&!manual){d.rateDirty=true;if(!S.meta.lastRate)S.meta.lastRate=new Date().toISOString()}}
+  if(m.kind==='shop'){const i=S.shops.findIndex(s=>s.id===d.id);if(i>=0)S.shops[i]=d;else S.shops.unshift(d)}
+  if(m.kind==='guest'){const i=S.guests.findIndex(g=>g.id===d.id);if(i>=0)S.guests[i]=d;else S.guests.unshift(d)}
+  if(m.kind==='visit'){d.guestIds=d.guestIds||[];const vi=S.visits.findIndex(v=>v.id===d.id);if(vi>=0)S.visits[vi]=d;else S.visits.push(d);S.meta=Object.assign({lastRate:new Date().toISOString()},S.meta,{visitsDirty:true});
+    d.guestIds.forEach(gid=>{const g=guestById(gid);if(g&&(!g.lastMet||g.lastMet<d.date))g.lastMet=d.date});}
+  closeModal();if(rateIds.length&&sampler){render();(async()=>{for(const id of rateIds)await autoRate(id);save()})()}else save();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal)closeModal();if(e.key==='Enter'&&e.target.id==='newtag'){e.preventDefault();const b=document.querySelector('[data-act=priv-add]');if(b)b.click()}});
+render();
+})();
+</script>
+</body>
+</html>
