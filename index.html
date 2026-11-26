@@ -59,7 +59,7 @@ button.chip:hover{border-color:var(--dim)}
 .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
 .price{color:var(--amber);letter-spacing:1px}
 .price i{color:var(--line);font-style:normal}
-.note{font-size:13px;color:var(--mute);background:var(--bg);border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.note{font-size:13px;color:var(--mute);background:var(--bg);border-radius:10px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .lbl{font-size:12px;color:var(--dim);min-width:34px}
 .badge{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--mute);font-family:"Noto Sans TC";font-weight:500}
@@ -90,7 +90,7 @@ button.chip:hover{border-color:var(--dim)}
 @media (max-width:560px){.result{grid-template-columns:44px 1fr}.result .actions{grid-column:1/-1}.score{width:44px;height:44px}.score span{width:36px;height:36px}}
 /* log */
 .log{display:flex;flex-direction:column;gap:10px}
-.logitem{display:grid;grid-template-columns:96px 1fr auto;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;align-items:center}
+.logitem>*{min-width:0}.logitem{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;align-items:center}
 .logitem time{font-family:"Noto Serif TC";color:var(--amber2)}
 @media (max-width:560px){.logitem{grid-template-columns:1fr}}
 /* modal */
