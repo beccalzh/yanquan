@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>煙圈・滑一滑</title>
+<meta name="description" content="左滑右滑，找到跟你最合拍的水煙店">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="煙圈">
+<meta property="og:title" content="煙圈・滑一滑">
+<meta property="og:description" content="左滑右滑，找到跟你最合拍的水煙店">
+<meta property="og:url" content="https://beccalzh.github.io/yanquan/swipe.html">
+<meta property="og:image" content="https://beccalzh.github.io/yanquan/og-swipe.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -142,7 +152,7 @@ button{cursor:pointer}
 let RAW=[];
 const LOGOS=['smwkgfafkwz1f','statami','sprincess','smwkjibbup1uh','swuwu','smwkg88rrq49m','sshishashishastudio','sxinyitumao','shalfeti','skasumihaze','smwt1fqjpfv7t','smwluog6fel65','syanyuhejiang'];
 const DISPN={'木下庵Kino':'木下庵 Kino'};const PAL=['#b2908a','#7b95a8','#8e9e8a','#a191a8','#c0a37a','#946f68'];
-const shopsReady=yqRpc('yq_public_shops',{p_key:''}).then(d=>{RAW=(d||[]).map((s,i)=>Object.assign({},s,{name:DISPN[s.name]||s.name,flavors:s.flavors||[],vibes:s.vibes||[],sdens:s.sdens||[],color:PAL[i%PAL.length],logo:LOGOS.includes(s.id)?'logos/'+s.id+'.jpg':''}))}).catch(()=>{RAW=[]});
+const shopsReady=yqRpc('yq_public_shops',{p_key:''}).then(d=>{RAW=(d||[]).map((s,i)=>Object.assign({},s,{name:DISPN[s.name]||s.name,flavors:s.flavors||[],vibes:s.vibes||[],sdens:s.sdens||[],color:PAL[i%PAL.length],logo:s.logoV?YQ.url+'/storage/v1/object/public/yq-logos/'+encodeURIComponent(s.id)+'.jpg?v='+s.logoV:(LOGOS.includes(s.id)?'logos/'+s.id+'.jpg':'')}))}).catch(()=>{RAW=[]});
 const FLAVORS=['木','果','茶','花','香水','奶','甜點','酒調'];
 const VIBES=['安靜聊天','熱鬧派對','包廂','有DJ/音樂','可喝酒','有餐點','適合談事','新手友善','深夜營業','戶外/露台','可看球賽','網美拍照'];
 const TPE=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'];
@@ -185,6 +195,7 @@ function prefChips(P){const c=[];if(P.cool!=null)c.push('涼度 '+COOL[P.cool]);
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function show(id){['sStart','sSwipe','sDone'].forEach(k=>$(k).classList.toggle('on',k===id));$('hi').style.display=id==='sStart'?'none':'block'}
+const SESS=Math.random().toString(36).slice(2)+Date.now().toString(36);
 let SHOPS=[],ME=null,st={i:0,liked:[],flipped:false};
 const norm=n=>n.normalize('NFKC').replace(/[\s@_.\-]/g,'').toLowerCase();
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -242,6 +253,7 @@ function bindDrag(c){
 function decide(dir){
   if(busy||st.i>=SHOPS.length)return;busy=true;const s=SHOPS[st.i];
   setDx(dir*(window.innerWidth+200),true);
+  if(!s.fake){try{yqRpc('yq_swipe',{p_shop:s.id,p_dir:dir>0?1:-1,p_sess:SESS}).catch(()=>{})}catch(_){}}
   setTimeout(()=>{if(dir>0&&!s.fake)st.liked.push(s.id);st.i++;st.flipped=false;busy=false;
     if(st.i>=SHOPS.length)renderDone();else renderStack()},260);
 }

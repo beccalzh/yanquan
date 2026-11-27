@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>煙圈・管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ebe5dc;--card:#f6f2ec;--line:#d4ccc1;--ink:#4e4842;--mute:#857b71;--acc:#b2908a;--acc2:#946f68;--sage:#8e9e8a;--warn:#a5655a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Huninn,'Noto Sans TC',sans-serif;letter-spacing:.02em}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:22px;font-weight:400;margin:0;flex:1}
+header a{color:var(--mute);font-size:14px;text-decoration:none}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;font:inherit;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--ink);color:#f3efe9;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.hint{color:var(--mute);font-size:13px;line-height:1.6;margin:0 0 12px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.lg{width:56px;height:56px;border-radius:50%;overflow:hidden;background:#cfc5b8;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
+.lg img{width:100%;height:100%;object-fit:cover}
+.nm{min-width:0}
+.nm b{font-weight:400;font-size:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{color:var(--mute);font-size:12px}
+.nm small.w{color:var(--warn)}
+.acts{display:flex;gap:6px}
+.btn{padding:8px 12px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.btn:disabled{opacity:.5}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 110px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.stat.h{border-top:0;color:var(--mute);font-size:12px;padding-top:0}
+.stat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:#e0d8cd;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage)}
+.big{display:flex;gap:10px;margin-bottom:12px}
+.big div{flex:1;background:#efe9e1;border-radius:14px;padding:12px;text-align:center}
+.big b{display:block;font-size:26px;font-weight:400}
+.big small{color:var(--mute);font-size:12px}
+select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.login{max-width:380px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:16px}
+.login button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(async function(){
+const root=document.getElementById('root');
+const REPO_LOGOS=['smwkgfafkwz1f','statami','sprincess','smwkjibbup1uh','swuwu','smwkg88rrq49m','sshishashishastudio','sxinyitumao','shalfeti','skasumihaze','smwt1fqjpfv7t','smwluog6fel65','syanyuhejiang'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const sb=supabase.createClient(YQ.url,YQ.key,{auth:{persistSession:true,autoRefreshToken:true}});
+const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args||{});if(error)throw new Error(error.message);return data};
+
+function login(msg){
+  root.innerHTML='<div class="login"><h2 style="margin:0 0 6px;font-weight:400">煙圈・管理</h2><p style="color:var(--mute);margin:0 0 18px;font-size:14px">只有你可以登入</p>'+(msg?'<p style="color:var(--warn);font-size:14px">'+esc(msg)+'</p>':'')+
+  '<form id="lf"><input id="le" type="email" autocomplete="username" placeholder="Email"><input id="lp" type="password" autocomplete="current-password" placeholder="密碼"><button>登入</button></form></div>';
+  document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();
+    const {error}=await sb.auth.signInWithPassword({email:document.getElementById('le').value.trim(),password:document.getElementById('lp').value});
+    if(error)login('登入失敗：'+error.message);else location.reload()});
+}
+const {data:{session}}=await sb.auth.getSession();
+if(!session){login();return}
+let ok=false;try{ok=await rpc('yq_whoami')}catch(_){}
+if(!ok){await sb.auth.signOut();login('這個帳號沒有權限');return}
+
+let SHOPS=[],PUBLIC=new Set(),STORED={},TAB='logo',DAYS=30;
+async function loadShops(){
+  const st=await rpc('yq_get_doc',{p_name:'state'});
+  SHOPS=((st&&st.doc&&st.doc.shops)||[]).slice();
+  try{const pub=await rpc('yq_public_shops',{p_key:''});PUBLIC=new Set((pub||[]).map(s=>s.id))}catch(_){}
+  STORED={};
+  const {data}=await sb.storage.from('yq-logos').list('',{limit:1000});
+  (data||[]).forEach(o=>{const id=o.name.replace(/\.jpg$/,'');STORED[id]=Date.parse(o.updated_at||o.created_at||'')||Date.now()});
+}
+const logoUrl=id=>STORED[id]?YQ.url+'/storage/v1/object/public/yq-logos/'+encodeURIComponent(id)+'.jpg?v='+STORED[id]:(REPO_LOGOS.includes(id)?'logos/'+id+'.jpg':'');
+const dispName=s=>String(s.name||'');
+
+function shell(inner){
+  root.innerHTML='<div class="wrap"><header><h1>煙圈・管理</h1><a href="index.html">← 回看板</a></header>'+
+  '<div class="tabs"><button data-tab="logo" class="'+(TAB==='logo'?'on':'')+'">店家 Logo</button><button data-tab="stats" class="'+(TAB==='stats'?'on':'')+'">滑一滑統計</button></div>'+inner+'</div>';
+}
+function renderLogos(){
+  const list=SHOPS.slice().sort((a,b)=>(PUBLIC.has(b.id)-PUBLIC.has(a.id))||(!!logoUrl(a.id)-!!logoUrl(b.id)));
+  shell('<div class="card"><p class="hint">上傳後滑一滑會馬上換成新 logo。圖片會自動裁成圓形大頭貼，四周會補上跟邊緣一樣的底色，寬的 logo 也不會被切掉。</p>'+
+    list.map(s=>{const u=logoUrl(s.id);const nm=dispName(s);
+      return '<div class="row"><div class="lg" style="background:'+(u?'#fff':'#cfc5b8')+'">'+(u?'<img src="'+esc(u)+'" alt="">':esc([...nm][0]||'?'))+'</div>'+
+      '<div class="nm"><b>'+esc(nm)+'</b>'+(PUBLIC.has(s.id)?'<small>'+(STORED[s.id]?'已上傳的 logo':u?'原本的 logo':'還沒有 logo')+'</small>':'<small class="w">還沒出現在滑一滑（要填煙管價、氣氛、營業時間）</small>')+'</div>'+
+      '<div class="acts"><button class="btn" data-up="'+esc(s.id)+'">'+(u?'更換':'上傳')+'</button>'+(STORED[s.id]?'<button class="btn ghost" data-rm="'+esc(s.id)+'">移除</button>':'')+'</div></div>'}).join('')+
+    '</div><input type="file" id="file" accept="image/*" hidden>');
+}
+async function renderStats(){
+  shell('<div class="card"><p class="hint">只記錄每家店被「想去」或「下次」幾次，不會記錄是誰滑的。同一個人 10 分鐘內重複滑同一家只算一次。</p><div style="margin-bottom:12px">期間 <select id="days"><option value="7">最近 7 天</option><option value="30">最近 30 天</option><option value="0">全部</option></select></div><div id="sbody">載入中…</div></div>');
+  document.getElementById('days').value=String(DAYS);
+  let r;try{r=await rpc('yq_swipe_stats',{p_days:DAYS})}catch(e){document.getElementById('sbody').textContent='讀取失敗：'+e.message;return}
+  const byId=Object.fromEntries(SHOPS.map(s=>[s.id,dispName(s)]));
+  const rows=(r.shops||[]);const likes=rows.reduce((a,x)=>a+x.likes,0),tot=rows.reduce((a,x)=>a+x.total,0);
+  document.getElementById('sbody').innerHTML='<div class="big"><div><b>'+(r.people||0)+'</b><small>人次玩過</small></div><div><b>'+tot+'</b><small>總共滑了</small></div><div><b>'+(tot?Math.round(likes/tot*100):0)+'%</b><small>想去比例</small></div></div>'+
+    (rows.length?'<div class="stat h"><span>店家</span><span>想去</span><span>下次</span><span>想去比例</span></div>'+rows.map(x=>{const p=x.total?Math.round(x.likes/x.total*100):0;
+      return '<div class="stat"><span>'+esc(byId[x.id]||x.id)+'</span><span>❤️ '+x.likes+'</span><span>✕ '+x.passes+'</span><span style="display:flex;gap:6px;align-items:center"><span class="bar" style="flex:1"><i style="width:'+p+'%"></i></span>'+p+'%</span></div>'}).join(''):'<p class="hint" style="margin:0">這段期間還沒有人滑過。</p>');
+}
+async function render(){if(TAB==='logo')renderLogos();else await renderStats()}
+
+// 圖片處理：等比例縮進 512 正方形，四周補邊緣平均色
+function edgeColor(ctx,w,h){const d=ctx.getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=0;
+  const px=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<30){r+=255;g+=255;b+=255}else{r+=d[i];g+=d[i+1];b+=d[i+2]}n++};
+  for(let x=0;x<w;x+=Math.max(1,w>>6)){px(x,0);px(x,h-1)}for(let y=0;y<h;y+=Math.max(1,h>>6)){px(0,y);px(w-1,y)}
+  return 'rgb('+Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n)+')'}
+async function toJpeg(file){
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('讀不到這張圖'));i.src=URL.createObjectURL(file)});
+  const w=img.naturalWidth,h=img.naturalHeight;const t=document.createElement('canvas');t.width=w;t.height=h;const tc=t.getContext('2d');tc.drawImage(img,0,0);
+  const bg=edgeColor(tc,w,h);const S=512;const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,S,S);
+  // 方形圖直接填滿；長方形等比例縮到圓形內接正方形大小，避免被圓角切掉
+  const sq=Math.abs(w-h)/Math.max(w,h)<0.04;const box=sq?S:S*0.78;const k=Math.min(box/w,box/h);const dw=w*k,dh=h*k;
+  x.drawImage(img,(S-dw)/2,(S-dh)/2,dw,dh);
+  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9));
+}
+let upId=null;
+root.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){TAB=t.dataset.tab;render();return}
+  if(t.dataset.up){upId=t.dataset.up;document.getElementById('file').click();return}
+  if(t.dataset.rm){if(!confirm('移除上傳的 logo？（會變回原本的或店名第一個字）'))return;
+    t.disabled=true;const {error}=await sb.storage.from('yq-logos').remove([t.dataset.rm+'.jpg']);
+    if(error){toast('移除失敗：'+error.message);t.disabled=false;return}
+    delete STORED[t.dataset.rm];toast('已移除');renderLogos()}
+});
+root.addEventListener('change',async e=>{
+  if(e.target.id==='days'){DAYS=+e.target.value;renderStats();return}
+  if(e.target.id!=='file'||!upId)return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  toast('上傳中…');
+  try{const blob=await toJpeg(f);
+    const {error}=await sb.storage.from('yq-logos').upload(upId+'.jpg',blob,{upsert:true,contentType:'image/jpeg',cacheControl:'60'});
+    if(error)throw error;STORED[upId]=Date.now();toast('上傳好了 ✓');renderLogos()}
+  catch(err){toast('上傳失敗：'+(err.message||err))}
+});
+root.innerHTML='<p style="text-align:center;margin-top:20vh">載入中…</p>';
+try{await loadShops()}catch(e){root.innerHTML='<p style="text-align:center;margin-top:20vh">讀取失敗：'+esc(e.message)+'</p>';return}
+render();
+})();
+</script>
+</body>
+</html>
