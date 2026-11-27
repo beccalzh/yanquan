@@ -45,6 +45,14 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--l
 .login{max-width:380px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:22px}
 .login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:16px}
 .login button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px}
+.sec{font-weight:400;font-size:16px;margin:18px 0 8px;color:var(--mute)}
+.rv{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fbf9f6}
+.rvh{display:flex;justify-content:space-between;gap:8px;align-items:center}.rvh b{font-weight:400;font-size:16px}
+.gold{color:#c0a37a;letter-spacing:1px}.gold i{font-style:normal;color:var(--line)}
+.rvm{font-size:12px;color:var(--mute);margin-top:2px}
+.rvt{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rvt span{font-size:12px;border-radius:999px;padding:2px 9px;background:rgba(178,144,138,.18);color:#86625b}
+.rvb{font-size:14px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rvp{display:flex;gap:6px;margin-top:8px}.rvp img{width:76px;height:76px;object-fit:cover;border-radius:10px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -75,7 +83,7 @@ if(!session){login();return}
 let ok=false;try{ok=await rpc('yq_whoami')}catch(_){}
 if(!ok){await sb.auth.signOut();login('這個帳號沒有權限');return}
 
-let SHOPS=[],PUBLIC=new Set(),STORED={},TAB='logo',DAYS=30;
+let SHOPS=[],PUBLIC=new Set(),STORED={},TAB=location.hash==='#rev'?'rev':'logo',DAYS=30,REVS=[],PENDING=0;
 async function loadShops(){
   const st=await rpc('yq_get_doc',{p_name:'state'});
   SHOPS=((st&&st.doc&&st.doc.shops)||[]).slice();
@@ -89,7 +97,7 @@ const dispName=s=>String(s.name||'');
 
 function shell(inner){
   root.innerHTML='<div class="wrap"><header><h1>煙圈・管理</h1><a href="index.html">← 回看板</a></header>'+
-  '<div class="tabs"><button data-tab="logo" class="'+(TAB==='logo'?'on':'')+'">店家 Logo</button><button data-tab="stats" class="'+(TAB==='stats'?'on':'')+'">滑一滑統計</button></div>'+inner+'</div>';
+  '<div class="tabs"><button data-tab="logo" class="'+(TAB==='logo'?'on':'')+'">店家 Logo</button><button data-tab="stats" class="'+(TAB==='stats'?'on':'')+'">滑一滑統計</button><button data-tab="rev" class="'+(TAB==='rev'?'on':'')+'">評論審核'+(PENDING?' ('+PENDING+')':'')+'</button></div>'+inner+'</div>';
 }
 function renderLogos(){
   const list=SHOPS.slice().sort((a,b)=>(PUBLIC.has(b.id)-PUBLIC.has(a.id))||(!!logoUrl(a.id)-!!logoUrl(b.id)));
@@ -110,7 +118,20 @@ async function renderStats(){
     (rows.length?'<div class="stat h"><span>店家</span><span>想去</span><span>下次</span><span>想去比例</span></div>'+rows.map(x=>{const p=x.total?Math.round(x.likes/x.total*100):0;
       return '<div class="stat"><span>'+esc(byId[x.id]||x.id)+'</span><span>❤️ '+x.likes+'</span><span>✕ '+x.passes+'</span><span style="display:flex;gap:6px;align-items:center"><span class="bar" style="flex:1"><i style="width:'+p+'%"></i></span>'+p+'%</span></div>'}).join(''):'<p class="hint" style="margin:0">這段期間還沒有人滑過。</p>');
 }
-async function render(){if(TAB==='logo')renderLogos();else await renderStats()}
+async function loadRevs(){try{REVS=await rpc('yq_reviews_admin')||[]}catch(_){REVS=[]}PENDING=REVS.filter(r=>r.status==='pending').length}
+const phUrl=p=>YQ.url+'/storage/v1/object/public/yq-reviews/'+encodeURIComponent(p);
+function revCard(r){const nm=(SHOPS.find(s=>s.id===r.shop_id)||{}).name||r.shop_id;
+  return '<div class="rv"><div class="rvh"><b>'+esc(nm)+'</b><span class="gold">'+'★'.repeat(r.stars)+'<i>'+'★'.repeat(5-r.stars)+'</i></span></div>'+
+  '<div class="rvm">'+esc(r.name)+'・公開顯示「'+esc(r.display)+'」・'+esc(String(r.created_at).slice(0,10))+'</div>'+
+  (r.tags&&r.tags.length?'<div class="rvt">'+r.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+
+  (r.body?'<div class="rvb">'+esc(r.body)+'</div>':'')+
+  (r.photos&&r.photos.length?'<div class="rvp">'+r.photos.map(p=>'<a href="'+esc(phUrl(p))+'" target="_blank" rel="noopener"><img src="'+esc(phUrl(p))+'" alt=""></a>').join('')+'</div>':'')+
+  '<div class="acts" style="margin-top:10px">'+(r.status==='pending'?'<button class="btn" data-rv="'+r.id+'" data-st="approved">通過，公開</button><button class="btn ghost" data-rv="'+r.id+'" data-st="rejected">不通過</button>':'<span style="color:var(--sage);font-size:13px;align-self:center;flex:1">已公開</span><button class="btn ghost" data-rv="'+r.id+'" data-st="rejected">下架</button>')+'</div></div>'}
+function renderRevs(){const p=REVS.filter(r=>r.status==='pending'),a=REVS.filter(r=>r.status==='approved');
+  shell('<div class="card"><p class="hint">通過的評論會出現在配對看板和滑一滑。不通過或下架的評論會連同照片一起刪掉，寫的人不會收到通知。</p>'+
+  '<h3 class="sec">等你審核（'+p.length+'）</h3>'+(p.length?p.map(revCard).join(''):'<p class="hint">目前沒有待審的評論 🎉</p>')+
+  '<h3 class="sec">已公開（'+a.length+'）</h3>'+(a.length?a.map(revCard).join(''):'<p class="hint">還沒有公開的評論。</p>')+'</div>')}
+async function render(){if(TAB==='logo')renderLogos();else if(TAB==='rev')renderRevs();else await renderStats()}
 
 // 圖片處理：等比例縮進 512 正方形，四周補邊緣平均色
 function edgeColor(ctx,w,h){const d=ctx.getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=0;
@@ -131,6 +152,10 @@ let upId=null;
 root.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.tab){TAB=t.dataset.tab;render();return}
+  if(t.dataset.rv){const st=t.dataset.st;if(st==='rejected'&&!confirm(t.textContent==='下架'?'下架這則評論？（會連同照片刪掉）':'不通過這則評論？（會連同照片刪掉）'))return;
+    t.disabled=true;try{const ph=await rpc('yq_review_set',{p_id:+t.dataset.rv,p_status:st});
+      if(ph&&ph.length){await sb.storage.from('yq-reviews').remove(ph)}
+      await loadRevs();toast(st==='approved'?'已公開 ✓':'已刪除');renderRevs()}catch(err){t.disabled=false;toast('失敗：'+err.message)}return}
   if(t.dataset.up){upId=t.dataset.up;document.getElementById('file').click();return}
   if(t.dataset.rm){if(!confirm('移除上傳的 logo？（會變回原本的或店名第一個字）'))return;
     t.disabled=true;const {error}=await sb.storage.from('yq-logos').remove([t.dataset.rm+'.jpg']);
@@ -147,7 +172,7 @@ root.addEventListener('change',async e=>{
   catch(err){toast('上傳失敗：'+(err.message||err))}
 });
 root.innerHTML='<p style="text-align:center;margin-top:20vh">載入中…</p>';
-try{await loadShops()}catch(e){root.innerHTML='<p style="text-align:center;margin-top:20vh">讀取失敗：'+esc(e.message)+'</p>';return}
+try{await loadShops();await loadRevs()}catch(e){root.innerHTML='<p style="text-align:center;margin-top:20vh">讀取失敗：'+esc(e.message)+'</p>';return}
 render();
 })();
 </script>

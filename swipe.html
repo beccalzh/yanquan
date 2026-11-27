@@ -152,6 +152,7 @@ button{cursor:pointer}
 let RAW=[];
 const LOGOS=['smwkgfafkwz1f','statami','sprincess','smwkjibbup1uh','swuwu','smwkg88rrq49m','sshishashishastudio','sxinyitumao','shalfeti','skasumihaze','smwt1fqjpfv7t','smwluog6fel65','syanyuhejiang'];
 const DISPN={'木下庵Kino':'木下庵 Kino'};const PAL=['#b2908a','#7b95a8','#8e9e8a','#a191a8','#c0a37a','#946f68'];
+let REVS=[];yqRpc('yq_public_reviews',{}).then(d=>{REVS=d||[]}).catch(()=>{});
 const shopsReady=yqRpc('yq_public_shops',{p_key:''}).then(d=>{RAW=(d||[]).map((s,i)=>Object.assign({},s,{name:DISPN[s.name]||s.name,flavors:s.flavors||[],vibes:s.vibes||[],sdens:s.sdens||[],color:PAL[i%PAL.length],logo:s.logoV?YQ.url+'/storage/v1/object/public/yq-logos/'+encodeURIComponent(s.id)+'.jpg?v='+s.logoV:(LOGOS.includes(s.id)?'logos/'+s.id+'.jpg':'')}))}).catch(()=>{RAW=[]});
 const FLAVORS=['木','果','茶','花','香水','奶','甜點','酒調'];
 const VIBES=['安靜聊天','熱鬧派對','包廂','有DJ/音樂','可喝酒','有餐點','適合談事','新手友善','深夜營業','戶外/露台','可看球賽','網美拍照'];
@@ -186,7 +187,7 @@ function tierOf(sc){if(sc==null||sc<55)return '可以試試';if(sc>=75)return '�
 function feat(s){const f=[];if(s.flavors.length&&s.flavors.length<5)f.push('較多'+s.flavors.join('、')+'風味');else if(s.flavors.length)f.push('風味選擇多');s.vibes.slice(0,3).forEach(v=>f.push(v));return f.join('、')}
 function buildDeck(P){
   const real=RAW.map(s=>{const r=score(s,P);const c=costPer(s,2);
-    return{id:s.name,name:s.name,kind:s.kind||'店面',area:s.area||'台北市',cost:c?'$'+c.toLocaleString()+'（2 人）':'未提供',tier:tierOf(r.sc),sc:r.sc==null?-1:Math.round(70+r.sc*0.29),raw:r.sc??-1,good:(r.R.length?r.R:s.vibes.slice(0,2)).slice(0,3),hours:hoursTxt(s.hours),book:s.booking||'',feat:feat(s),note:(s.notes||'').split('\n').filter(l=>!l.startsWith('【待查證】')&&!l.startsWith('營業時間：')).join('\n').trim(),color:s.color,logo:s.logo||''}})
+    return{id:s.name,sid:s.id,name:s.name,kind:s.kind||'店面',area:s.area||'台北市',cost:c?'$'+c.toLocaleString()+'（2 人）':'未提供',tier:tierOf(r.sc),sc:r.sc==null?-1:Math.round(70+r.sc*0.29),raw:r.sc??-1,good:(r.R.length?r.R:s.vibes.slice(0,2)).slice(0,3),hours:hoursTxt(s.hours),book:s.booking||'',feat:feat(s),note:(s.notes||'').split('\n').filter(l=>!l.startsWith('【待查證】')&&!l.startsWith('營業時間：')).join('\n').trim(),color:s.color,logo:s.logo||''}})
    .sort((a,b)=>b.raw-a.raw);
   return real;
 }
@@ -213,7 +214,8 @@ function buildCard(s,isTop){
   const head=el('div','head');
   const av=el('div','avatar',s.logo?null:[...s.name][0]);av.style.background=s.color;if(s.logo){const im=document.createElement('img');im.src=s.logo;im.alt='';im.draggable=false;av.appendChild(im)}head.appendChild(av);
   const ht=el('div','htext');ht.appendChild(el('div','nm',s.name));
-  ht.appendChild(el('div','sub',s.kind+'・'+s.area));head.appendChild(ht);
+  const RV=REVS.filter(r=>r.shop===s.sid);
+  ht.appendChild(el('div','sub',s.kind+'・'+s.area+(RV.length?'・★'+(RV.reduce((a,r)=>a+r.stars,0)/RV.length).toFixed(1)+'（'+RV.length+'）':'')));head.appendChild(ht);
   const sc=s.sc>=0?s.sc:0;const ring=el('div','ring');ring.style.setProperty('--p',Math.max(0,(sc-60)*2.5)+'%');ring.style.setProperty('--c',RING[s.tier]||'#b2908a');
   const ri=el('div','ringin');const nb=el('b','',s.sc>=0?String(s.sc):'—');if(s.sc>=0)nb.appendChild(el('i','','%'));ri.appendChild(nb);ri.appendChild(el('small','','合拍'));ring.appendChild(ri);head.appendChild(ring);
   c.appendChild(head);
@@ -221,7 +223,7 @@ function buildCard(s,isTop){
   const b=el('div','body');
   if(s.good.length){const sec=el('div','sec');sec.appendChild(el('small','lab','為什麼合拍'));const tg=el('div','tags');s.good.forEach(g=>tg.appendChild(el('span','','✓ '+g)));sec.appendChild(tg);b.appendChild(sec)}
   const grid=el('div','grid');const cell=(k,v)=>{const d=el('div','cell');d.appendChild(el('small','',k));d.appendChild(el('div','',v));grid.appendChild(d);return d};
-  cell('每人約',s.cost);cell('營業時間',s.hours);if(s.book)cell('預約',s.book).classList.add('wide');if(s.feat)cell('特色',s.feat).classList.add('wide');
+  cell('每人約',s.cost);cell('營業時間',s.hours);if(s.book)cell('預約',s.book).classList.add('wide');if(s.feat)cell('特色',s.feat).classList.add('wide');{const rb=RV.find(r=>r.body);if(rb){const t=[...rb.body.replace(/\s+/g,' ')];cell('朋友說（'+rb.who+'）','「'+(t.length>34?t.slice(0,34).join('')+'…':t.join(''))+'」').classList.add('wide')}}
   b.appendChild(grid);
   if(s.note){const q=el('div','quote');q.appendChild(el('small','lab','店家想說'));q.appendChild(el('div','qt',s.note));b.appendChild(q)}
   if(isTop)b.appendChild(el('div','hint','← 下次再說　　想去 →'));
@@ -253,7 +255,7 @@ function bindDrag(c){
 function decide(dir){
   if(busy||st.i>=SHOPS.length)return;busy=true;const s=SHOPS[st.i];
   setDx(dir*(window.innerWidth+200),true);
-  if(!s.fake){try{yqRpc('yq_swipe',{p_shop:s.id,p_dir:dir>0?1:-1,p_sess:SESS}).catch(()=>{})}catch(_){}}
+  if(!s.fake){try{yqRpc('yq_swipe',{p_shop:s.sid,p_dir:dir>0?1:-1,p_sess:SESS}).catch(()=>{})}catch(_){}}
   setTimeout(()=>{if(dir>0&&!s.fake)st.liked.push(s.id);st.i++;st.flipped=false;busy=false;
     if(st.i>=SHOPS.length)renderDone();else renderStack()},260);
 }
@@ -265,7 +267,7 @@ function renderDone(){
   if(!liked.length){const e=el('div','empty');e.innerHTML='沒關係，按右上角「改喜好」<br>換個口味再滑一次';L.appendChild(e)}
   liked.forEach(s=>{const it=el('div','item');const sq=el('div','sq',s.logo?null:[...s.name][0]);sq.style.background=s.color;if(s.logo){const im=document.createElement('img');im.src=s.logo;im.alt='';im.style.cssText='width:100%;height:100%;border-radius:14px;object-fit:cover';sq.appendChild(im)}it.appendChild(sq);
     const tx=el('div','tx');const top=el('div','');top.style.cssText='display:flex;gap:8px;align-items:center';top.appendChild(el('b','',s.name));const tt=el('span','',(s.sc>=0?s.sc+'%':'—')+' 合拍');tt.style.cssText='font-size:11px;padding:2px 8px;border-radius:6px;'+(TIER[s.tier]||'');top.appendChild(tt);tx.appendChild(top);
-    tx.appendChild(el('span','',s.area+'・每人約 '+s.cost));tx.appendChild(el('span','',s.hours));it.appendChild(tx);L.appendChild(it)});
+    tx.appendChild(el('span','',s.area+'・每人約 '+s.cost));tx.appendChild(el('span','',s.hours));const wr=document.createElement('a');wr.href='review.html#'+encodeURIComponent(s.sid);wr.textContent='✍️ 去過了？寫評論';wr.style.cssText='font-size:12px;color:#946f68;text-decoration:none';tx.appendChild(wr);it.appendChild(tx);L.appendChild(it)});
   $('doneNote').textContent=liked.length?'截圖存起來，下次揪團就有口袋名單了。':'';
 }
 async function start(g){

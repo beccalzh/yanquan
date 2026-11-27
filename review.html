@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寫一則水煙店評論</title>
+<meta name="description" content="分享你去過的水煙店，幫朋友找到合拍的店">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="煙圈">
+<meta property="og:title" content="寫一則水煙店評論">
+<meta property="og:description" content="分享你去過的水煙店，幫朋友找到合拍的店">
+<meta property="og:url" content="https://beccalzh.github.io/yanquan/review.html">
+<meta property="og:image" content="https://beccalzh.github.io/yanquan/og-review.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8e3dc;--panel:#f3efe9;--line:#d4ccc1;--ink:#4e4842;--mute:#857b71;--dim:#a89e93;--rose:#b2908a;--rose2:#946f68;--gold:#c0a37a;--sage:#8e9e8a;--warn:#a5655a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.55;letter-spacing:.02em}
+body{background:radial-gradient(600px 380px at 90% -10%,rgba(178,144,138,.22),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:460px;margin:0 auto;padding:34px 18px 60px}
+.head{text-align:center}
+.icon{font-size:40px;line-height:1}
+h1{font-weight:400;font-size:24px;margin:10px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 18px;box-shadow:0 8px 24px -18px rgba(78,72,66,.5);margin-bottom:14px}
+.q{font-size:15px;margin:0 0 10px}
+.q small{color:var(--dim);font-size:12px;margin-left:6px}
+select,input[type=text]{font:inherit;color:var(--ink);background:#fbf9f6;border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;font-size:16px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--rose)}
+.ok{font-size:13px;color:#5f7059;margin-top:6px;min-height:20px}
+.ok.bad{color:var(--warn)}
+.ok a{color:var(--rose2)}
+.stars{display:flex;justify-content:center;gap:6px}
+.star{font:inherit;background:none;border:0;font-size:40px;line-height:1;color:var(--line);cursor:pointer;padding:2px}
+.star.on{color:var(--gold)}
+.lbl{font-size:13px;color:var(--dim);min-height:20px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:#fbf9f6;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
+textarea{font:inherit;color:var(--ink);background:#fbf9f6;border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;min-height:110px;resize:vertical}
+.cnt{text-align:right;font-size:12px;color:var(--dim)}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+.add{width:88px;height:88px;border-radius:12px;border:1.5px dashed var(--line);background:#fbf9f6;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.add b{font-size:24px;font-weight:400;line-height:1}
+.radio{display:flex;flex-direction:column;gap:8px}
+.radio label{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.radio input[type=radio]{accent-color:var(--rose);width:18px;height:18px}
+.nick{margin-top:8px}
+.btn{display:block;width:100%;font:inherit;font-size:17px;background:var(--rose);color:#fff;border:0;border-radius:14px;padding:13px;cursor:pointer;letter-spacing:.08em}
+.btn:disabled{opacity:.45;cursor:default}
+.btn2{font:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--mute);cursor:pointer;margin-top:12px}
+.note{font-size:12px;color:var(--dim);text-align:center;margin-top:10px;line-height:1.6}
+.done{text-align:center;padding:40px 10px}
+.done .big{font-size:48px}
+.err{background:#f6e7e3;color:#946f68;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p style="text-align:center;margin-top:20vh;color:#857b71">載入中…</p></div>
+<script src="config.js"></script>
+<script>
+(function(){
+const TAGS=['CP值高','煙很順','口味多','適合聊天','適合約會','適合聚會','服務好','環境舒服','新手友善','煙偏濃','價格偏高','等比較久'];
+const LBL=['','不太推','還可以','不錯','很喜歡','超推薦！'];
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let SHOPS=[];
+const st={shop:'',name:'',nameOk:null,real:'',stars:0,tags:[],body:'',photos:[],mode:'first',nick:''};
+try{st.name=localStorage.getItem('yq-swipe-name')||''}catch(_){}
+try{const h=decodeURIComponent((location.hash||'').slice(1));if(h)st.shop=h}catch(_){}
+
+function form(err){
+  app.innerHTML='<div class="head"><div class="icon">📝</div><h1>寫一則水煙店評論</h1><p class="sub">你的心得會幫朋友找到合拍的店</p></div>'+
+  (err?'<div class="err">'+err+'</div>':'')+
+  '<div class="card"><p class="q">去了哪一家？</p><select id="shop"><option value="">選一家店</option>'+SHOPS.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===st.shop?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div>'+
+  '<div class="card"><p class="q">你的名字<small>填水煙小調查時用的名字</small></p><input type="text" id="nm" maxlength="40" autocomplete="nickname" value="'+esc(st.name)+'"><div class="ok" id="nmok"></div></div>'+
+  '<div class="card"><p class="q" style="text-align:center">整體評分</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button type="button" class="star'+(i<=st.stars?' on':'')+'" data-s="'+i+'" aria-label="'+i+' 顆星">★</button>').join('')+'</div><div class="lbl">'+LBL[st.stars]+'</div></div>'+
+  '<div class="card"><p class="q">用幾個詞形容<small>可複選</small></p><div class="chips">'+TAGS.map(t=>'<button type="button" class="chip'+(st.tags.includes(t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></div>'+
+  '<div class="card"><p class="q">想說的話<small>選填</small></p><textarea id="body" maxlength="1000" placeholder="煙的口味、氣氛、服務、推薦點什麼…">'+esc(st.body)+'</textarea><div class="cnt" id="cnt">'+st.body.length+' / 1000</div></div>'+
+  '<div class="card"><p class="q">照片<small>最多 3 張，選填</small></p><div class="photos">'+st.photos.map((p,i)=>'<div class="ph"><img src="'+p+'" alt=""><button type="button" data-rmph="'+i+'" aria-label="移除">×</button></div>').join('')+(st.photos.length<3?'<button type="button" class="add" id="addph"><b>＋</b>加照片</button>':'')+'</div><input type="file" id="file" accept="image/*" multiple hidden></div>'+
+  '<div class="card"><p class="q">公開時怎麼顯示你？</p><div class="radio">'+
+    '<label><input type="radio" name="mode" value="first"'+(st.mode==='first'?' checked':'')+'> 只顯示名字第一個字<span style="color:var(--dim);font-size:13px" id="firstpv"></span></label>'+
+    '<label><input type="radio" name="mode" value="nick"'+(st.mode==='nick'?' checked':'')+'> 用暱稱</label></div>'+
+    (st.mode==='nick'?'<input type="text" class="nick" id="nick" maxlength="12" placeholder="例如：愛喝茶的小煙" value="'+esc(st.nick)+'">':'')+'</div>'+
+  '<button class="btn" id="send" type="button">送出評論</button>'+
+  '<p class="note">評論會先經過審核才公開。你的全名不會公開。</p>';
+  showName();
+}
+function first(){const n=st.real||st.name;return n?' （「'+esc([...n][0])+'＊」）':''}
+function showName(){
+  const el=document.getElementById('nmok');if(!el)return;
+  const fp=document.getElementById('firstpv');if(fp)fp.innerHTML=first();
+  if(!st.name){el.className='ok';el.textContent='';return}
+  if(st.nameOk===true){el.className='ok';el.textContent='✓ 找到你了，'+st.real}
+  else if(st.nameOk===false){el.className='ok bad';el.innerHTML='找不到這個名字。還沒填過的話，先填 <a href="form.html">水煙小調查</a> 喔'}
+  else{el.className='ok';el.textContent=''}
+}
+let ckT=null,ckN=0;
+function checkName(){
+  clearTimeout(ckT);const n=st.name.trim();st.nameOk=null;showName();if(!n)return;
+  const my=++ckN;
+  ckT=setTimeout(async()=>{try{const g=await yqRpc('yq_guest_prefs',{p_name:n});if(my!==ckN)return;st.nameOk=!!g;st.real=g?g.d:'';}catch(_){if(my!==ckN)return;st.nameOk=null}showName()},450);
+}
+async function shrink(file){
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no();i.src=URL.createObjectURL(file)});
+  const M=1280,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let q=.82,u=c.toDataURL('image/jpeg',q);while(u.length>1900000&&q>.4){q-=.12;u=c.toDataURL('image/jpeg',q)}
+  return u;
+}
+function valid(){
+  if(!st.shop)return '請選一家店';
+  if(!st.name.trim())return '請填你的名字';
+  if(st.nameOk===false)return '找不到這個名字，請先填水煙小調查';
+  if(!st.stars)return '請給個星星評分';
+  return '';
+}
+function send(){
+  const e=valid();if(e){form(e);window.scrollTo(0,0);return}
+  try{localStorage.setItem('yq-swipe-name',st.name.trim())}catch(_){}
+  app.innerHTML='<div class="done"><div class="big">⏳</div><h2>送出中…</h2><div id="yqts" style="display:flex;justify-content:center;margin-top:14px"></div></div>';window.scrollTo(0,0);
+  const go=async token=>{
+    try{
+      const r=await fetch(YQ.url+'/functions/v1/yq-review',{method:'POST',headers:{'apikey':YQ.key,'Content-Type':'application/json'},
+        body:JSON.stringify({shop:st.shop,name:st.name.trim(),stars:st.stars,body:st.body.trim(),tags:st.tags,photos:st.photos,mode:st.mode,nick:st.nick.trim(),token:token||''})});
+      if(r.status===404){st.nameOk=false;form('找不到這個名字，請先填 <a href="form.html">水煙小調查</a>');return}
+      if(r.status===409){form('你對這家店已經有一則評論在等審核了，審核完再寫下一則喔');return}
+      if(!r.ok)throw new Error(r.status);
+      const sn=(SHOPS.find(s=>s.id===st.shop)||{}).name||'';
+      app.innerHTML='<div class="done"><div class="big">🙌</div><h2>謝謝你的評論！</h2><p style="color:#857b71;line-height:1.7">審核後就會出現在 '+esc(sn)+' 的頁面上。</p><a class="btn" style="text-decoration:none;margin-top:18px" href="swipe.html">去滑一滑找下一家</a><button class="btn2" id="more" type="button">再寫一則</button></div>';
+      st.stars=0;st.tags=[];st.body='';st.photos=[];st.shop='';
+    }catch(_){form('送出失敗了，請稍後再試一次')}
+  };
+  if(!YQ.turnstile)return go('');
+  yqLoadTs().then(ts=>ts.render('#yqts',{sitekey:YQ.turnstile,language:'zh-tw',callback:go,'error-callback':()=>form('驗證失敗，請重新整理再試')}),()=>form('驗證載入失敗，請稍後再試'));
+}
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){st.stars=+b.dataset.s;document.querySelectorAll('.star').forEach(x=>x.classList.toggle('on',+x.dataset.s<=st.stars));document.querySelector('.lbl').textContent=LBL[st.stars];return}
+  if(b.dataset.t){const t=b.dataset.t;st.tags=st.tags.includes(t)?st.tags.filter(x=>x!==t):[...st.tags,t];b.classList.toggle('on');return}
+  if(b.id==='addph'){document.getElementById('file').click();return}
+  if(b.dataset.rmph!=null){st.photos.splice(+b.dataset.rmph,1);form();return}
+  if(b.id==='send'){send();return}
+  if(b.id==='more'){form();return}
+});
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='nm'){st.name=t.value;checkName()}
+  else if(t.id==='body'){st.body=t.value;document.getElementById('cnt').textContent=t.value.length+' / 1000'}
+  else if(t.id==='nick'){st.nick=t.value}
+});
+app.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='shop'){st.shop=t.value}
+  else if(t.name==='mode'){st.mode=t.value;form()}
+  else if(t.id==='file'){const fs=[...(t.files||[])].slice(0,3-st.photos.length);t.value='';
+    for(const f of fs){try{st.photos.push(await shrink(f))}catch(_){}}form()}
+});
+yqRpc('yq_public_shops',{p_key:''}).then(d=>{SHOPS=(d||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));if(st.shop&&!SHOPS.some(s=>s.id===st.shop))st.shop='';form();if(st.name)checkName()},()=>{app.innerHTML='<p style="text-align:center;margin-top:20vh">載入失敗，請稍後再試</p>'});
+})();
+</script>
+</body>
+</html>
