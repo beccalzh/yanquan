@@ -187,7 +187,7 @@ function tierOf(sc){if(sc==null||sc<55)return '可以試試';if(sc>=75)return '�
 function feat(s){const f=[];if(s.flavors.length&&s.flavors.length<5)f.push('較多'+s.flavors.join('、')+'風味');else if(s.flavors.length)f.push('風味選擇多');s.vibes.slice(0,3).forEach(v=>f.push(v));return f.join('、')}
 function buildDeck(P){
   const real=RAW.map(s=>{const r=score(s,P);const c=costPer(s,2);
-    return{id:s.name,sid:s.id,name:s.name,kind:s.kind||'店面',area:s.area||'台北市',cost:c?'$'+c.toLocaleString()+'（2 人）':'未提供',tier:tierOf(r.sc),sc:r.sc==null?-1:Math.round(70+r.sc*0.29),raw:r.sc??-1,good:(r.R.length?r.R:s.vibes.slice(0,2)).slice(0,3),hours:hoursTxt(s.hours),book:s.booking||'',feat:feat(s),note:(s.notes||'').split('\n').filter(l=>!l.startsWith('【待查證】')&&!l.startsWith('營業時間：')).join('\n').trim(),color:s.color,logo:s.logo||''}})
+    return{id:s.name,sid:s.id,ig:s.ig||'',name:s.name,kind:s.kind||'店面',area:s.area||'台北市',cost:c?'$'+c.toLocaleString()+'（2 人）':'未提供',tier:tierOf(r.sc),sc:r.sc==null?-1:Math.round(70+r.sc*0.29),raw:r.sc??-1,good:(r.R.length?r.R:s.vibes.slice(0,2)).slice(0,3),hours:hoursTxt(s.hours),book:s.booking||'',feat:feat(s),note:(s.notes||'').split('\n').filter(l=>!l.startsWith('【待查證】')&&!l.startsWith('營業時間：')).join('\n').trim(),color:s.color,logo:s.logo||''}})
    .sort((a,b)=>b.raw-a.raw);
   return real;
 }
@@ -267,7 +267,7 @@ function renderDone(){
   if(!liked.length){const e=el('div','empty');e.innerHTML='沒關係，按右上角「改喜好」<br>換個口味再滑一次';L.appendChild(e)}
   liked.forEach(s=>{const it=el('div','item');const sq=el('div','sq',s.logo?null:[...s.name][0]);sq.style.background=s.color;if(s.logo){const im=document.createElement('img');im.src=s.logo;im.alt='';im.style.cssText='width:100%;height:100%;border-radius:14px;object-fit:cover';sq.appendChild(im)}it.appendChild(sq);
     const tx=el('div','tx');const top=el('div','');top.style.cssText='display:flex;gap:8px;align-items:center';top.appendChild(el('b','',s.name));const tt=el('span','',(s.sc>=0?s.sc+'%':'—')+' 合拍');tt.style.cssText='font-size:11px;padding:2px 8px;border-radius:6px;'+(TIER[s.tier]||'');top.appendChild(tt);tx.appendChild(top);
-    tx.appendChild(el('span','',s.area+'・每人約 '+s.cost));tx.appendChild(el('span','',s.hours));const wr=document.createElement('a');wr.href='review.html#'+encodeURIComponent(s.sid);wr.textContent='✍️ 去過了？寫評論';wr.style.cssText='font-size:12px;color:#946f68;text-decoration:none';tx.appendChild(wr);it.appendChild(tx);L.appendChild(it)});
+    tx.appendChild(el('span','',s.area+'・每人約 '+s.cost));tx.appendChild(el('span','',s.hours));const wr=document.createElement('a');wr.href='review.html#'+encodeURIComponent(s.sid);wr.textContent='✍️ 去過了？寫評論';wr.style.cssText='font-size:12px;color:#946f68;text-decoration:none';tx.appendChild(wr);if(s.ig){const dm=document.createElement('div');dm.innerHTML=yqDMHtml(s.ig,s.name);tx.appendChild(dm.firstChild)}it.appendChild(tx);L.appendChild(it)});
   $('doneNote').textContent=liked.length?'截圖存起來，下次揪團就有口袋名單了。':'';
 }
 async function start(g){
