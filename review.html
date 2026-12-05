@@ -80,7 +80,7 @@ function form(err){
   app.innerHTML='<div class="head"><div class="icon">📝</div><h1>寫一則水煙店評論</h1><p class="sub">你的心得會幫朋友找到合拍的店</p></div>'+
   (err?'<div class="err">'+err+'</div>':'')+
   '<div class="card"><p class="q">去了哪一家？</p><select id="shop"><option value="">選一家店</option>'+SHOPS.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===st.shop?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div>'+
-  '<div class="card"><p class="q">你的名字<small>填水煙小調查時用的名字</small></p><input type="text" id="nm" maxlength="40" autocomplete="nickname" value="'+esc(st.name)+'"><div class="ok" id="nmok"></div></div>'+
+  '<div class="card"><p class="q">你的名字<small>填過小調查的話，用同一個名字</small></p><input type="text" id="nm" maxlength="40" autocomplete="nickname" placeholder="例如：貝卡" value="'+esc(st.name)+'"><div class="ok" id="nmok"></div></div>'+
   '<div class="card"><p class="q" style="text-align:center">整體評分</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button type="button" class="star'+(i<=st.stars?' on':'')+'" data-s="'+i+'" aria-label="'+i+' 顆星">★</button>').join('')+'</div><div class="lbl">'+LBL[st.stars]+'</div></div>'+
   '<div class="card"><p class="q">用幾個詞形容<small>可複選</small></p><div class="chips">'+TAGS.map(t=>'<button type="button" class="chip'+(st.tags.includes(t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></div>'+
   '<div class="card"><p class="q">想說的話<small>選填</small></p><textarea id="body" maxlength="1000" placeholder="煙的口味、氣氛、服務、推薦點什麼…">'+esc(st.body)+'</textarea><div class="cnt" id="cnt">'+st.body.length+' / 1000</div></div>'+
@@ -88,7 +88,7 @@ function form(err){
   '<div class="card"><p class="q">公開時怎麼顯示你？</p><div class="radio">'+
     '<label><input type="radio" name="mode" value="first"'+(st.mode==='first'?' checked':'')+'> 只顯示名字第一個字<span style="color:var(--dim);font-size:13px" id="firstpv"></span></label>'+
     '<label><input type="radio" name="mode" value="nick"'+(st.mode==='nick'?' checked':'')+'> 用暱稱</label></div>'+
-    (st.mode==='nick'?'<input type="text" class="nick" id="nick" maxlength="12" placeholder="例如：愛喝茶的小煙" value="'+esc(st.nick)+'">':'')+'</div>'+
+    (st.mode==='nick'?'<input type="text" class="nick" id="nick" maxlength="12" placeholder="例如：愛喝水煙的貝卡" value="'+esc(st.nick)+'">':'')+'</div>'+
   '<button class="btn" id="send" type="button">送出評論</button>'+
   '<p class="note">評論會先經過審核才公開。你的全名不會公開。</p>';
   showName();
@@ -99,12 +99,12 @@ function showName(){
   const fp=document.getElementById('firstpv');if(fp)fp.innerHTML=first();
   if(!st.name){el.className='ok';el.textContent='';return}
   if(st.nameOk===true){el.className='ok';el.textContent='✓ 找到你了，'+st.real}
-  else if(st.nameOk===false){el.className='ok bad';el.innerHTML='找不到這個名字。還沒填過的話，先填 <a href="form.html">水煙小調查</a> 喔'}
+  else if(st.nameOk===false){el.className='ok';el.textContent=''}
   else{el.className='ok';el.textContent=''}
 }
 let ckT=null,ckN=0;
 function checkName(){
-  clearTimeout(ckT);const n=st.name.trim();st.nameOk=null;showName();if(!n)return;
+  clearTimeout(ckT);const n=st.name.trim();st.nameOk=null;st.real='';showName();if(!n)return;
   const my=++ckN;
   ckT=setTimeout(async()=>{try{const g=await yqRpc('yq_guest_prefs',{p_name:n});if(my!==ckN)return;st.nameOk=!!g;st.real=g?g.d:'';}catch(_){if(my!==ckN)return;st.nameOk=null}showName()},450);
 }
@@ -119,7 +119,6 @@ async function shrink(file){
 function valid(){
   if(!st.shop)return '請選一家店';
   if(!st.name.trim())return '請填你的名字';
-  if(st.nameOk===false)return '找不到這個名字，請先填水煙小調查';
   if(!st.stars)return '請給個星星評分';
   return '';
 }
@@ -131,7 +130,6 @@ function send(){
     try{
       const r=await fetch(YQ.url+'/functions/v1/yq-review',{method:'POST',headers:{'apikey':YQ.key,'Content-Type':'application/json'},
         body:JSON.stringify({shop:st.shop,name:st.name.trim(),stars:st.stars,body:st.body.trim(),tags:st.tags,photos:st.photos,mode:st.mode,nick:st.nick.trim(),token:token||''})});
-      if(r.status===404){st.nameOk=false;form('找不到這個名字，請先填 <a href="form.html">水煙小調查</a>');return}
       if(r.status===409){form('你對這家店已經有一則評論在等審核了，審核完再寫下一則喔');return}
       if(!r.ok)throw new Error(r.status);
       const sn=(SHOPS.find(s=>s.id===st.shop)||{}).name||'';
