@@ -80,7 +80,7 @@ const FLAVORS=['木','果','茶','花','香水','奶','甜點','酒調'];
 const SDENS=['可作濃煙','不濃煙擔當'];
 const FEAT=f=>'較多'+f+'風味煙草';
 const VIBES=['安靜聊天','熱鬧派對','包廂','有DJ/音樂','可喝酒','有餐點','適合談事','新手友善','深夜營業','戶外/露台','可看球賽','網美拍照'];
-const st={f:[],n:'',k:'',bk:'',a:'',ad:'',ho:'',hc:'',p:'',mc:'',of:false,sv:false,cmin:null,cmax:null,v:[],ct:[{n:'',r:'',i:''}],nt:'',pk:''};
+const st={f:[],n:'',k:'',bk:'',a:'',ad:'',ho:'',hc:'',p:'',mc:'',of:false,sv:false,cmin:null,cmax:null,v:[],ct:[{n:'',r:'',i:''}],nt:'',pk:'',ig:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app');
 let FOCUS=null;
@@ -102,21 +102,24 @@ function form(){
   const SMOKE='<div class="sec">煙與氣氛</div>'+
   '<div class="q"><h3>可以做到的涼度範圍</h3><p class="hint">先點最低、再點最高</p><div class="cool">'+COOL.map((t,k)=>'<button type="button" class="pill'+coolCls(k)+'" data-cool="'+k+'"><b>'+('❄'.repeat(k)||'·')+'</b>'+t+'</button>').join('')+'</div></div>'+
   '<div class="q"><h3>店裡的氣氛／特色</h3><p class="hint">可以複選</p><div class="pills">'+[...VIBES,...FLAVORS.map(FEAT),...SDENS].map(t=>'<button type="button" class="pill'+(st.v.includes(t)?' on':'')+'" data-vibe="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></div>';
-  const CONTACT='<div class="sec">聯絡</div>'+
+  const OFFICIAL='<div class="q"><h3>店的官方 IG 帳號</h3><p class="hint">客人在煙圈看板上可以按「IG 私訊店家」直接聯絡你們</p><input id="ig" placeholder="例：season.shisha" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+esc(st.ig||'')+'"></div>';
+  const CONTACT='<div class="sec">聯絡</div>'+OFFICIAL+
   '<div class="q"><h3>聯絡人</h3><p class="hint">可以留好幾位，例如老闆和店長</p><div id="clist">'+st.ct.map((c,i)=>'<div class="crow"><input data-ci="'+i+'" data-cf="n" placeholder="名字" value="'+esc(c.n)+'"><input data-ci="'+i+'" data-cf="r" placeholder="身分（老闆／店長）" value="'+esc(c.r)+'"><div class="full"><input data-ci="'+i+'" data-cf="i" placeholder="IG 帳號" autocapitalize="off" value="'+esc(c.i)+'">'+(st.ct.length>1?'<button type="button" class="x" data-del="'+i+'">✕</button>':'')+'</div></div>').join('')+'</div><button type="button" class="add" data-addc="1">＋ 再加一位</button></div>';
   const NOTES='<div class="q"><h3>想推薦的招牌或想說的話</h3><textarea id="nt" placeholder="招牌口味、包廂要提前訂、週五有 DJ…">'+esc(st.nt)+'</textarea></div>';
   const SUBMIT='<button class="submit" type="submit">送出 ✨</button>';
-  if(FOCUS){app.innerHTML='<div class="hero"><div class="icon">🤝</div><h1>'+esc(FOCUS.name)+'</h1><p>麻煩幫我更新一下店裡的資訊，我會依客人的喜好帶適合的朋友過去！</p><div class="perks"><span>⏱ 約 1 分鐘</span><span>🔒 不會公開</span></div></div><form id="f" novalidate><div class="sec">地址與營業時間</div>'+ADDR+HOURS+PRICE+SMOKE+'<div class="sec">備註</div>'+NOTES+SUBMIT+'</form>';return}
+  if(FOCUS){app.innerHTML='<div class="hero"><div class="icon">🤝</div><h1>'+esc(FOCUS.name)+'</h1><p>麻煩幫我更新一下店裡的資訊，我會依客人的喜好帶適合的朋友過去！</p><div class="perks"><span>⏱ 約 1 分鐘</span><span>🔒 不會公開</span></div></div><form id="f" novalidate><div class="sec">地址與營業時間</div>'+ADDR+HOURS+PRICE+SMOKE+'<div class="sec">官方 IG</div>'+OFFICIAL+'<div class="sec">備註</div>'+NOTES+SUBMIT+'</form>';return}
   app.innerHTML=HERO+'<form id="f" novalidate>'+BASIC+HOURS+PRICE+SMOKE+CONTACT+NOTES+SUBMIT+'</form>';
 }
-function sync(){['n','bk','a','ad','ho','hc','p','mc','pk','nt'].forEach(k=>{const el=document.getElementById(k);if(el)st[k]=el.value.trim()});
+function sync(){['n','bk','a','ad','ho','hc','p','mc','pk','nt','ig'].forEach(k=>{const el=document.getElementById(k);if(el)st[k]=el.value.trim()});
   ['of','sv'].forEach(k=>{const el=document.getElementById(k);if(el)st[k]=el.checked});
   document.querySelectorAll('[data-ci]').forEach(el=>{st.ct[+el.dataset.ci][el.dataset.cf]=el.value.trim()})}
 function encode(o){const bytes=new TextEncoder().encode(JSON.stringify(o));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function done(){
+  const ig=String(st.ig||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').split(/[\/?#\s]/)[0];
   const ct=st.ct.filter(c=>c.n||c.r||c.i);
+  if(ig&&!FOCUS)ct.push({n:st.n,r:'官方帳號',i:ig});
   const cmax=st.cmin==null?null:(st.cmax==null?st.cmin:st.cmax);
-  const o={id:FOCUS?FOCUS.id:'',fo:FOCUS?1:0,n:st.n,k:st.k,bk:st.k==='工作室'?st.bk:'',a:st.a,ad:st.ad,ho:st.ho,hc:st.hc,p:+st.p||0,mc:+st.mc||0,of:st.of,sv:st.sv,cmin:st.cmin,cmax:cmax,v:st.v.filter(x=>VIBES.includes(x)),f:FLAVORS.filter(x=>st.v.includes(FEAT(x))),sd:st.v.filter(x=>SDENS.includes(x)),ct:ct,nt:st.nt,pk:st.pk};
+  const o={id:FOCUS?FOCUS.id:'',fo:FOCUS?1:0,n:st.n,k:st.k,bk:st.k==='工作室'?st.bk:'',a:st.a,ad:st.ad,ho:st.ho,hc:st.hc,p:+st.p||0,mc:+st.mc||0,of:st.of,sv:st.sv,cmin:st.cmin,cmax:cmax,v:st.v.filter(x=>VIBES.includes(x)),f:FLAVORS.filter(x=>st.v.includes(FEAT(x))),sd:st.v.filter(x=>SDENS.includes(x)),ct:ct,ig:ig,nt:st.nt,pk:st.pk};
   const L=[FOCUS?'🤝 店家資料更新':'🤝 合作店家登記','店名：'+o.n];
   if(o.k)L.push('類型：'+o.k+(o.bk?'（'+o.bk+'）':''));
   if(o.a)L.push('區域：'+o.a);
@@ -126,7 +129,8 @@ function done(){
   if(o.pk)L.push('帶客優惠：'+o.pk);
   if(o.cmin!=null)L.push('涼度：'+COOL[o.cmin]+'～'+COOL[o.cmax]);
   if(o.v.length||o.f.length||o.sd.length)L.push('特色：'+[...o.f.map(FEAT),...o.sd,...o.v].join('、'));
-  ct.forEach(c=>L.push('聯絡：'+[c.n,c.r&&'（'+c.r+'）',c.i].filter(Boolean).join(' ')));
+  if(ig)L.push('官方IG：@'+ig);
+  ct.filter(c=>c.r!=='官方帳號').forEach(c=>L.push('聯絡：'+[c.n,c.r&&'（'+c.r+'）',c.i].filter(Boolean).join(' ')));
   if(o.nt)L.push('備註：'+o.nt);
   L.push('','#SHISHA-SHOP:'+encode(o));
   result=L.join('\n');

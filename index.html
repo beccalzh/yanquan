@@ -762,6 +762,7 @@ document.addEventListener('submit',e=>{
       const rid=String(r.id||'');const ex0=rid&&S.shops.find(y=>String(y.id).toLowerCase().replace(/[^a-z0-9]/g,'')===rid.toLowerCase());
       if(r.fo){['kind','booking','area','contacts'].forEach(k=>delete s[k]);if(!s.address)delete s.address;if(ex0)delete s.name}
       if(!s.name&&!ex0)return;const ex=ex0||S.shops.find(y=>y.name===s.name);
+      if(ex&&r.fo&&r.ig){const og=str(r.ig,60);ex.contacts=(ex.contacts||[]).filter(c=>c.role!=='官方帳號');ex.contacts.push({name:ex.name,role:'官方帳號',info:og})}
       if(ex){const pn=ex.notes||'';Object.keys(s).forEach(k=>{const v=s[k];if(Array.isArray(v)?v.length:(typeof v==='boolean'||(hasV(v)&&v!==0)))ex[k]=v});supd++;if(s.notes&&s.notes!==pn){ex.rateDirty=true;if(!S.meta.lastRate)S.meta.lastRate=new Date().toISOString()}}
       else{const ns=Object.assign({id:uid('s'),flavors:[],rel:'新認識',rating:0},s);S.shops.unshift(ns);sadd++;if(s.notes){ns.rateDirty=true;if(!S.meta.lastRate)S.meta.lastRate=new Date().toISOString()}}});
     let add=0,upd=0;
