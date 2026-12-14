@@ -81,3 +81,21 @@ document.addEventListener('click', function (e) {
   s.textContent = '.yqdm{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 13px;border-radius:999px;background:#4e4842;color:#f6f2ec!important;font-size:13px;text-decoration:none!important;letter-spacing:.03em;line-height:1.2}.yqdm:active{opacity:.85}.tx .yqdm{align-self:flex-start}.yqdm svg{flex:none}';
   (document.head || document.documentElement).appendChild(s);
 })();
+
+// 店家官網按鈕
+window.yqWebHtml = function (url) {
+  if (!url || !/^https?:\/\//i.test(url)) return '';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return '<a class="yqdm yqweb" href="' + esc(url) + '" target="_blank" rel="noopener">'
+    + '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+    + '店家網站</a>';
+};
+window.yqLinksHtml = function (s) {
+  const h = (window.yqDMHtml ? yqDMHtml(s.ig, s.name) : '') + yqWebHtml(s.web);
+  return h ? '<div class="yqlinks">' + h + '</div>' : '';
+};
+(function () {
+  const s = document.createElement('style');
+  s.textContent = '.yqlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.yqlinks .yqdm{margin-top:0}.yqweb{background:transparent;color:#4e4842!important;border:1px solid #cfc5b8}';
+  (document.head || document.documentElement).appendChild(s);
+})();
